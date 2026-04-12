@@ -151,6 +151,27 @@ function App() {
     }
   }, []);
 
+  // Load location from localStorage on mount
+  React.useEffect(() => {
+    const savedLocation = localStorage.getItem('meal-generator-location');
+    if (savedLocation) {
+      setLocation(savedLocation);
+      // Parse and set coords if they were saved too
+      const savedCoords = localStorage.getItem('meal-generator-coords');
+      if (savedCoords) {
+        setCoords(JSON.parse(savedCoords));
+      }
+    }
+  }, []);
+
+  // Save location to localStorage when it changes
+  React.useEffect(() => {
+    localStorage.setItem('meal-generator-location', location);
+    if (coords) {
+      localStorage.setItem('meal-generator-coords', JSON.stringify(coords));
+    }
+  }, [location, coords]);
+
   const handleToggleFavorite = (recipeId: string) => {
     const updated = favorites.includes(recipeId)
       ? favorites.filter(id => id !== recipeId)
@@ -192,28 +213,29 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Meal Generator</h1>
-        <p>Authentic recipes with Copenhagen grocery sales</p>
+        <div className="header-content">
+          <div>
+            <h1>Meal Generator</h1>
+            <p>Authentic recipes with Copenhagen grocery sales</p>
+          </div>
+          <div className="header-controls">
+            <button 
+              onClick={handleGetLocation} 
+              className="location-icon-btn" 
+              title={`Use my location (Current: ${location})`}
+            >
+              📍
+            </button>
+            <button 
+              className="import-btn-header" 
+              onClick={() => setShowImportDialog(true)}
+              title="Import a new recipe"
+            >
+              Import
+            </button>
+          </div>
+        </div>
       </header>
-
-      <div className="location-bar">
-        <label>Location:</label>
-        <input
-          type="text"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          placeholder="Enter location or use current"
-        />
-        <button onClick={handleGetLocation} className="location-btn" title="Use current location">
-          Use My Location
-        </button>
-      </div>
-
-      <div className="import-export-section">
-        <button className="import-btn" onClick={() => setShowImportDialog(true)}>
-          Import Recipe
-        </button>
-      </div>
 
       {showImportDialog && (
         <div className="modal-overlay" onClick={() => setShowImportDialog(false)}>
