@@ -25,6 +25,7 @@ function App() {
   const [showImportDialog, setShowImportDialog] = React.useState(false);
   const [importUrl, setImportUrl] = React.useState('');
   const [searchTerm, setSearchTerm] = React.useState('');
+  const [skippedStores, setSkippedStores] = React.useState<string[]>([]);
 
   const getNeighborhoodName = (lat: number, lon: number): string => {
     // Copenhagen neighborhoods with approximate coordinates
@@ -133,6 +134,11 @@ function App() {
       alert('Geolocation not supported by your browser');
     }
   };
+
+  // Reset skipped stores when recipe changes
+  React.useEffect(() => {
+    setSkippedStores([]);
+  }, [selectedRecipe?.id]);
 
   // Fetch recommendations when recipe is selected
   React.useEffect(() => {
@@ -314,6 +320,7 @@ function App() {
               </button>
             </div>
             <img 
+              key={`${selectedRecipe.id}-${selectedRecipe.name}`}
               src={getRecipeImage(selectedRecipe.name)} 
               alt={selectedRecipe.name}
               className="recipe-image-main"
@@ -333,7 +340,9 @@ function App() {
               <>
                 <h3>On Sale At</h3>
                 <div className="sales-list">
-                  {Array.from(new Set(selectedRecipe.matchedSales.map(s => s.store))).map((store, idx) => {
+                  {Array.from(new Set(selectedRecipe.matchedSales.map(s => s.store)))
+                    .filter(store => !skippedStores.includes(store))
+                    .map((store, idx) => {
                     const storeItems = selectedRecipe.matchedSales!.filter(s => s.store === store);
                     const storeAddress = storeItems[0]?.address;
                     const totalSavings = storeItems.reduce((sum, item) => sum + (item.regularPrice - item.salePrice), 0);
@@ -346,8 +355,16 @@ function App() {
                           </div>
                           <button 
                             className="store-skip-btn"
-                            title="This store is too far, try the next best deal"
-                            onClick={() => alert(`Moving to the next store with ${selectedRecipe.name}...`)}
+                            title="This store is too far, show the next best deal"
+                            onClick={() => {
+                              setSkippedStores([...skippedStores, store]);
+                              const remaining = Array.from(new Set(selectedRecipe.matchedSales!.map(s => s.store))).filter(s => !skippedStores.includes(s) && s !== store);
+                              if (remaining.length > 0) {
+                                alert(`Skipped. Next best store: ${remaining[0]}`);
+                              } else {
+                                alert('No more stores available.');
+                              }
+                            }}
                           >
                             Too Far
                           </button>
