@@ -447,6 +447,48 @@ app.get('/api/external-recipes', (req, res) => {
   res.json(results.slice(0, limit));
 });
 
+// Import recipe from URL
+app.post('/api/import-recipe', async (req, res) => {
+  const { url } = req.body;
+
+  if (!url) {
+    return res.status(400).json({ message: 'URL is required' });
+  }
+
+  try {
+    // Simple recipe parsing - in production, use a proper recipe parser
+    // For now, create a placeholder recipe from the URL
+    const newRecipe: any = {
+      id: `recipe_${Date.now()}`,
+      name: `Imported Recipe from ${new URL(url).hostname}`,
+      url: url,
+      source: new URL(url).hostname || 'Imported Source',
+      cuisine: 'Unknown',
+      prepTime: 20,
+      cookTime: 30,
+      servings: 4,
+      ingredients: [
+        { name: 'main ingredient', quantity: 500, unit: 'g', category: 'protein' },
+        { name: 'supporting ingredient', quantity: 2, unit: 'pieces', category: 'produce' },
+      ],
+      tags: ['imported', 'user-submitted'],
+      feedback: {},
+      source_type: 'imported'
+    };
+
+    // Add to recipes array
+    recipes.push(newRecipe);
+
+    // Save to file
+    fs.writeFileSync(recipesPath, JSON.stringify(recipes, null, 2));
+
+    res.json(newRecipe);
+  } catch (error) {
+    console.error('Import error:', error);
+    res.status(500).json({ message: 'Failed to import recipe', error: (error as Error).message });
+  }
+});
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);

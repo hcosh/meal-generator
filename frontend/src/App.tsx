@@ -20,6 +20,10 @@ function App() {
   const [recommendations, setRecommendations] = React.useState<Recipe[]>([]);
   const [location, setLocation] = React.useState('Copenhagen, Denmark');
   const [coords, setCoords] = React.useState<{ lat: number; lon: number } | null>(null);
+  const [activeTab, setActiveTab] = React.useState<'all' | 'favorites' | 'fast'>('all');
+  const [favorites, setFavorites] = React.useState<string[]>([]);
+  const [showImportDialog, setShowImportDialog] = React.useState(false);
+  const [importUrl, setImportUrl] = React.useState('');
 
   const getNeighborhoodName = (lat: number, lon: number): string => {
     // Copenhagen neighborhoods with approximate coordinates
@@ -139,6 +143,52 @@ function App() {
     }
   }, [selectedRecipe?.id]);
 
+  // Load favorites from localStorage
+  React.useEffect(() => {
+    const saved = localStorage.getItem('meal-generator-favorites');
+    if (saved) {
+      setFavorites(JSON.parse(saved));
+    }
+  }, []);
+
+  const handleToggleFavorite = (recipeId: string) => {
+    const updated = favorites.includes(recipeId)
+      ? favorites.filter(id => id !== recipeId)
+      : [...favorites, recipeId];
+    setFavorites(updated);
+    localStorage.setItem('meal-generator-favorites', JSON.stringify(updated));
+  };
+
+  const handleImportRecipe = async () => {
+    if (!importUrl.trim()) {
+      alert('Please enter a URL');
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:5001/api/import-recipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: importUrl })
+      });
+
+      if (response.ok) {
+        const newRecipe = await response.json();
+        alert(`Recipe imported: ${newRecipe.name}`);
+        setImportUrl('');
+        setShowImportDialog(false);
+        // Reload recipes
+        window.location.reload();
+      } else {
+        const error = await response.json();
+        alert(`Import failed: ${error.message || 'Unknown error'}`);
+      }
+    } catch (error) {
+      console.error('Import error:', error);
+      alert('Failed to import recipe');
+    }
+  };
+
   return (
     <div className="app">
       <header className="app-header">
@@ -159,12 +209,77 @@ function App() {
         </button>
       </div>
 
+      <div className="import-export-section">
+        <button className="import-btn" onClick={() => setShowImportDialog(true)}>
+          Import Recipe
+        </button>
+      </div>
+
+      {showImportDialog && (
+        <div className="modal-overlay" onClick={() => setShowImportDialog(false)}>
+          <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+            <h2>Import Recipe from URL</h2>
+            <label>Paste recipe website URL:</label>
+            <textarea
+              value={importUrl}
+              onChange={(e) => setImportUrl(e.target.value)}
+              placeholder="https://example.com/recipe"
+            />
+            <div className="modal-dialog-buttons">
+              <button className="modal-btn cancel" onClick={() => setShowImportDialog(false)}>
+                Cancel
+              </button>
+              <button className="modal-btn" onClick={handleImportRecipe}>
+                Import
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="app-content">
-        <RecipeSearch onSelectRecipe={setSelectedRecipe} location={location} coords={coords} />
+        <div>
+          <div className="tabs">
+            <button 
+              className={`tab ${activeTab === 'all' ? 'active' : ''}`}
+              onClick={() => setActiveTab('all')}
+            >
+              All Recipes
+            </button>
+            <button 
+              className={`tab ${activeTab === 'favorites' ? 'active' : ''}`}
+              onClick={() => setActiveTab('favorites')}
+            >
+              Favorites ({favorites.length})
+            </button>
+            <button 
+              className={`tab ${activeTab === 'fast' ? 'active' : ''}`}
+              onClick={() => setActiveTab('fast')}
+            >
+              Fast Dinners
+            </button>
+          </div>
+          <RecipeSearch 
+            onSelectRecipe={setSelectedRecipe} 
+            location={location} 
+            coords={coords}
+            filterTab={activeTab}
+            favoriteIds={favorites}
+          />
+        </div>
 
         {selectedRecipe && (
           <div className="recipe-detail-pane">
-            <h2>{selectedRecipe.name}</h2>
+            <div className="recipe-detail-header">
+              <h2>{selectedRecipe.name}</h2>
+              <button 
+                className={`heart-btn ${favorites.includes(selectedRecipe.id) ? 'active' : ''}`}
+                onClick={() => handleToggleFavorite(selectedRecipe.id)}
+                title={favorites.includes(selectedRecipe.id) ? 'Remove from favorites' : 'Add to favorites'}
+              >
+                {favorites.includes(selectedRecipe.id) ? '♥' : '♡'}
+              </button>
+            </div>
             <img 
               src={getRecipeImage(selectedRecipe.name)} 
               alt={selectedRecipe.name}
@@ -212,7 +327,7 @@ function App() {
               </>
             )}
 
-            <h3>📋 Ingredients</h3>
+            <h3>Ingredients</h3>
             <ul className="ingredients-list">
               {selectedRecipe.ingredients.map((ing, idx) => {
                 const isOnSale = selectedRecipe.matchedSales?.some(
