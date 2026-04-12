@@ -36,6 +36,32 @@ function RecipeSearch({ onSelectRecipe, location, coords }: RecipeSearchProps) {
   const [sales, setSales] = useState<SaleItem[]>([]);
   const [recipesWithScores, setRecipesWithScores] = useState<Recipe[]>([]);
 
+  const getRecipeImage = (recipeName: string): string => {
+    // Map recipe names to appropriate Unsplash image URLs
+    const imageMap: { [key: string]: string } = {
+      'No-Waste Tacos de Carnitas': 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=100&h=100&fit=crop',
+      'Shakshuka': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=100&h=100&fit=crop',
+      'Sinigang': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&h=100&fit=crop',
+      'Black Pepper Chicken': 'https://images.unsplash.com/photo-1598978675298-d0f59e4e5033?w=100&h=100&fit=crop',
+      'Kuře na paprice': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=100&h=100&fit=crop',
+      'Segedinsky Gulaš': 'https://images.unsplash.com/photo-1596560169539-ddd8b02d1e0a?w=100&h=100&fit=crop',
+      'Knedlo Vepřo Zelo': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&h=100&fit=crop',
+      'Baked Ziti': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=100&h=100&fit=crop',
+      'Bucatini All\'Amatriciana': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=100&h=100&fit=crop',
+      'Pasta Alla Norma': 'https://images.unsplash.com/photo-1584622180453-e3400ca199e7?w=100&h=100&fit=crop',
+      'Cacio e Pepe': 'https://images.unsplash.com/photo-1612874742237-6526221fcf8f?w=100&h=100&fit=crop',
+    };
+    
+    for (const [key, url] of Object.entries(imageMap)) {
+      if (recipeName.includes(key)) {
+        return url;
+      }
+    }
+    
+    // Default image
+    return 'https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=100&h=100&fit=crop';
+  };
+
   // Fetch all recipes on mount
   useEffect(() => {
     const fetchRecipes = async () => {
@@ -168,16 +194,21 @@ function RecipeSearch({ onSelectRecipe, location, coords }: RecipeSearchProps) {
 
           {filteredRecipes.map((recipe) => (
             <div key={recipe.id} className="recipe-card" onClick={() => onSelectRecipe(recipe)}>
-              <h3>{recipe.name}</h3>
-              <p className="source">{recipe.source}</p>
-              {recipe.ingredients.some((i) => i.category === 'meat') && (
-                <p style={{ color: '#ff6b6b', margin: '5px 0', fontWeight: 'bold' }}>🥩 Contains meat</p>
-              )}
-              {coords && recipe.meatSavings && recipe.meatSavings > 0 && (
-                <p style={{ color: '#4caf50', margin: '5px 0', fontWeight: 'bold' }}>
-                  💰 Save DKK {Math.round(recipe.meatSavings)} on meat
-                </p>
-              )}
+              <img 
+                src={getRecipeImage(recipe.name)} 
+                alt={recipe.name}
+                className="recipe-card-image"
+                onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=100&h=100&fit=crop'; }}
+              />
+              <div className="recipe-card-info">
+                <h3>{recipe.name}</h3>
+                <p className="source">{recipe.source}</p>
+                {coords && recipe.meatSavings && recipe.meatSavings > 0 && (
+                  <p style={{ color: '#4cff4c', margin: '5px 0', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                    Save DKK {Math.round(recipe.meatSavings)}
+                  </p>
+                )}
+              </div>
             </div>
           ))}
         </>

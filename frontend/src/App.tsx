@@ -57,6 +57,40 @@ function App() {
     return { quantity: quantity.toString(), unit };
   };
 
+  const getRecipeImage = (recipeName: string): string => {
+    // Map recipe names to appropriate Unsplash image URLs
+    const imageMap: { [key: string]: string } = {
+      'No-Waste Tacos de Carnitas': 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&h=400&fit=crop',
+      'Shakshuka': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&h=400&fit=crop',
+      'Sinigang': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
+      'Black Pepper Chicken': 'https://images.unsplash.com/photo-1598978675298-d0f59e4e5033?w=500&h=400&fit=crop',
+      'Kuře na paprice': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&h=400&fit=crop',
+      'Segedinsky Gulaš': 'https://images.unsplash.com/photo-1596560169539-ddd8b02d1e0a?w=500&h=400&fit=crop',
+      'Knedlo Vepřo Zelo': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
+      'Baked Ziti': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500&h=400&fit=crop',
+      'Bucatini All\'Amatriciana': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500&h=400&fit=crop',
+      'Pasta Alla Norma': 'https://images.unsplash.com/photo-1584622180453-e3400ca199e7?w=500&h=400&fit=crop',
+      'Cacio e Pepe': 'https://images.unsplash.com/photo-1612874742237-6526221fcf8f?w=500&h=400&fit=crop',
+      'Pasta alla Genovese': 'https://images.unsplash.com/photo-1645112411341-6c4ee32510d8?w=500&h=400&fit=crop',
+      'Risotto al Tartufo': 'https://images.unsplash.com/photo-1591080876002-5e84fb46a9e5?w=500&h=400&fit=crop',
+      'Vietnamese Grilled Pork Chops': 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500&h=400&fit=crop',
+      'Thai Larb': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
+      'Pad Krapow Mu': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
+      'Bibimbap': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
+      'Stifado': 'https://images.unsplash.com/photo-1596560169539-ddd8b02d1e0a?w=500&h=400&fit=crop',
+      'Vietnamese Beef Noodle Salad': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
+    };
+    
+    for (const [key, url] of Object.entries(imageMap)) {
+      if (recipeName.includes(key)) {
+        return url;
+      }
+    }
+    
+    // Default image based on cuisine
+    return 'https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=500&h=400&fit=crop';
+  };
+
   const handleFeedback = async (approved: boolean) => {
     if (!selectedRecipe) return;
     
@@ -83,7 +117,7 @@ function App() {
           const { latitude, longitude } = position.coords;
           setCoords({ lat: latitude, lon: longitude });
           const neighborhood = getNeighborhoodName(latitude, longitude);
-          setLocation(`📍 ${neighborhood}, Copenhagen`);
+          setLocation(`${neighborhood}, Copenhagen`);
         },
         (error) => {
           console.error('Geolocation error:', error);
@@ -108,12 +142,12 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>🍽️ Meal Generator</h1>
+        <h1>Meal Generator</h1>
         <p>Authentic recipes with Copenhagen grocery sales</p>
       </header>
 
       <div className="location-bar">
-        <label>📍 Location:</label>
+        <label>Location:</label>
         <input
           type="text"
           value={location}
@@ -121,7 +155,7 @@ function App() {
           placeholder="Enter location or use current"
         />
         <button onClick={handleGetLocation} className="location-btn" title="Use current location">
-          📌 Use My Location
+          Use My Location
         </button>
       </div>
 
@@ -131,6 +165,12 @@ function App() {
         {selectedRecipe && (
           <div className="recipe-detail-pane">
             <h2>{selectedRecipe.name}</h2>
+            <img 
+              src={getRecipeImage(selectedRecipe.name)} 
+              alt={selectedRecipe.name}
+              className="recipe-image-main"
+              onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=500&h=400&fit=crop'; }}
+            />
             <p className="recipe-source">From {selectedRecipe.source}</p>
             <p className="recipe-cuisine">{selectedRecipe.cuisine}</p>
             <div className="recipe-tags">
@@ -143,7 +183,7 @@ function App() {
 
             {selectedRecipe.matchedSales && selectedRecipe.matchedSales.length > 0 && (
               <>
-                <h3>🏪 On Sale At</h3>
+                <h3>On Sale At</h3>
                 <div className="sales-list">
                   {Array.from(new Set(selectedRecipe.matchedSales.map(s => s.store))).map((store) => {
                     const storeItems = selectedRecipe.matchedSales!.filter(s => s.store === store);
@@ -152,7 +192,7 @@ function App() {
                     return (
                       <div key={store} className="store-sale">
                         <p className="store-name"><strong>{store}</strong></p>
-                        {storeAddress && <p className="store-address">📍 {storeAddress}</p>}
+                        {storeAddress && <p className="store-address">{storeAddress}</p>}
                         <ul className="store-items">
                           {storeItems.map((item, idx) => (
                             <li key={idx}>
@@ -164,7 +204,7 @@ function App() {
                             </li>
                           ))}
                         </ul>
-                        <p className="store-savings">💰 Save DKK {Math.round(totalSavings)} at this store</p>
+                        <p className="store-savings">Save DKK {Math.round(totalSavings)} at this store</p>
                       </div>
                     );
                   })}
@@ -206,13 +246,13 @@ function App() {
                 });
               }}
             >
-              📝 Create Shopping List
+              Create Shopping List
             </button>
 
             <h3>Feedback</h3>
             <div className="feedback-section">
-              <button className="feedback-btn thumbs-up" onClick={() => handleFeedback(true)}>👍 Approve</button>
-              <button className="feedback-btn thumbs-down" onClick={() => handleFeedback(false)}>👎 Reject</button>
+              <button className="feedback-btn thumbs-up" onClick={() => handleFeedback(true)}>Approve</button>
+              <button className="feedback-btn thumbs-down" onClick={() => handleFeedback(false)}>Reject</button>
             </div>
 
             <a href={selectedRecipe.url} target="_blank" rel="noopener noreferrer" className="recipe-link">
@@ -221,7 +261,7 @@ function App() {
 
             {recommendations && recommendations.length > 0 && (
               <>
-                <h3>🎯 Similar Recipes</h3>
+                <h3>Similar Recipes</h3>
                 <div className="recommendations-list">
                   {recommendations.map((rec) => (
                     <button 
