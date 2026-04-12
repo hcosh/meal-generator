@@ -21,6 +21,7 @@ interface RecipeSearchProps {
   coords?: { lat: number; lon: number } | null;
   filterTab?: 'all' | 'favorites' | 'fast';
   favoriteIds?: string[];
+  searchTerm?: string;
 }
 
 interface SaleItem {
@@ -31,9 +32,8 @@ interface SaleItem {
   store: string;
 }
 
-function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', favoriteIds = [] }: RecipeSearchProps) {
+function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', favoriteIds = [], searchTerm: externalSearchTerm = '' }: RecipeSearchProps) {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [sales, setSales] = useState<SaleItem[]>([]);
   const [recipesWithScores, setRecipesWithScores] = useState<Recipe[]>([]);
@@ -136,8 +136,8 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
   const filteredRecipes = displayRecipes
     .filter((recipe) => {
       // Filter by search term
-      if (searchTerm) {
-        const term = searchTerm.toLowerCase();
+      if (externalSearchTerm) {
+        const term = externalSearchTerm.toLowerCase();
         const matches = (
           recipe.name.toLowerCase().includes(term) ||
           recipe.cuisine?.toLowerCase().includes(term) ||
@@ -165,14 +165,6 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
 
   return (
     <div className="recipe-search-pane">
-      <input
-        type="text"
-        className="search-input"
-        placeholder="Search recipes by name or cuisine..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-
       {loading && <p>Loading recipes...</p>}
 
       {!loading && (

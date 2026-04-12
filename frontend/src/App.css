@@ -21,77 +21,120 @@ code {
 .app-header {
   background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
   color: #ffffff;
-  padding: 20px;
+  padding: 15px 20px;
   box-shadow: 
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 -1px 0 rgba(0, 0, 0, 0.5),
     0 8px 16px rgba(0, 0, 0, 0.5);
   border-bottom: 1px solid rgba(80, 200, 255, 0.2);
-}
-
-.header-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 100%;
+  gap: 20px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 160px;
+}
+
+.logo {
+  font-size: 1.8rem;
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 2.8rem;
-  font-weight: 300;
-  letter-spacing: 1px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
-.app-header p {
-  margin: 12px 0 0 0;
-  opacity: 0.8;
-  font-size: 1rem;
-  font-weight: 300;
-  letter-spacing: 0.5px;
-}
-
-.header-controls {
+.header-center {
+  flex: 1;
   display: flex;
-  gap: 12px;
-  align-items: center;
+  justify-content: center;
+  min-width: 200px;
 }
 
-.location-icon-btn {
+.search-input-header {
+  width: 100%;
+  max-width: 500px;
+  padding: 10px 14px;
+  border: 1px solid rgba(80, 200, 255, 0.3);
+  background: linear-gradient(135deg, #2a2a2a 0%, #222 100%);
+  border-radius: 4px;
+  font-size: 0.95rem;
+  color: #d0d0d0;
+  box-shadow: 
+    inset 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 0 8px rgba(80, 150, 200, 0.1);
+  transition: all 0.3s;
+}
+
+.search-input-header:focus {
+  outline: none;
+  border-color: rgba(80, 200, 255, 0.6);
+  box-shadow: 
+    inset 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 0 12px rgba(80, 200, 255, 0.3);
+  background: linear-gradient(135deg, #333 0%, #2a2a2a 100%);
+}
+
+.search-input-header::placeholder {
+  color: #666;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+  justify-content: flex-end;
+}
+
+.location-btn-header {
   background: linear-gradient(135deg, #0088cc 0%, #0066aa 100%);
+  color: #ffffff;
   border: none;
-  font-size: 1.2rem;
-  width: 44px;
-  height: 44px;
+  padding: 8px 14px;
   border-radius: 4px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 500;
   transition: all 0.2s;
+  white-space: nowrap;
   box-shadow: 
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     0 3px 8px rgba(0, 0, 0, 0.3);
 }
 
-.location-icon-btn:hover {
+.location-btn-header:hover {
   box-shadow: 
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 5px 12px rgba(0, 88, 204, 0.4);
   transform: translateY(-2px);
 }
 
+.app-header p {
+  margin: 0;
+  opacity: 0;
+  font-size: 0;
+}
+
 .import-btn-header {
   background: linear-gradient(135deg, #0088cc 0%, #0066aa 100%);
   color: #ffffff;
   border: none;
-  padding: 10px 16px;
+  padding: 8px 14px;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   transition: all 0.2s;
+  white-space: nowrap;
   box-shadow: 
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     0 3px 8px rgba(0, 0, 0, 0.3);

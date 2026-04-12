@@ -24,6 +24,7 @@ function App() {
   const [favorites, setFavorites] = React.useState<string[]>([]);
   const [showImportDialog, setShowImportDialog] = React.useState(false);
   const [importUrl, setImportUrl] = React.useState('');
+  const [searchTerm, setSearchTerm] = React.useState('');
 
   const getNeighborhoodName = (lat: number, lon: number): string => {
     // Copenhagen neighborhoods with approximate coordinates
@@ -213,27 +214,36 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <div className="header-content">
-          <div>
-            <h1>Meal Generator</h1>
-            <p>Authentic recipes with Copenhagen grocery sales</p>
-          </div>
-          <div className="header-controls">
-            <button 
-              onClick={handleGetLocation} 
-              className="location-icon-btn" 
-              title={`Use my location (Current: ${location})`}
-            >
-              📍
-            </button>
-            <button 
-              className="import-btn-header" 
-              onClick={() => setShowImportDialog(true)}
-              title="Import a new recipe"
-            >
-              Import
-            </button>
-          </div>
+        <div className="header-left">
+          <div className="logo">🍽️</div>
+          <h1>Måltid Maker</h1>
+        </div>
+        
+        <div className="header-center">
+          <input
+            type="text"
+            className="search-input-header"
+            placeholder="Search recipes..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
+        <div className="header-right">
+          <button 
+            onClick={handleGetLocation} 
+            className="location-btn-header" 
+            title={`Use my location (Current: ${location})`}
+          >
+            📍 {location.split(',')[0]}
+          </button>
+          <button 
+            className="import-btn-header" 
+            onClick={() => setShowImportDialog(true)}
+            title="Import a new recipe"
+          >
+            Import
+          </button>
         </div>
       </header>
 
@@ -287,6 +297,7 @@ function App() {
             coords={coords}
             filterTab={activeTab}
             favoriteIds={favorites}
+            searchTerm={searchTerm}
           />
         </div>
 
