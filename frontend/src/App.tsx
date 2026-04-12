@@ -215,7 +215,7 @@ function App() {
     <div className="app">
       <header className="app-header">
         <div className="header-left">
-          <div className="logo">🍽️</div>
+          <div className="logo">M<span>M</span></div>
           <h1>Måltid Maker</h1>
         </div>
         
@@ -333,14 +333,25 @@ function App() {
               <>
                 <h3>On Sale At</h3>
                 <div className="sales-list">
-                  {Array.from(new Set(selectedRecipe.matchedSales.map(s => s.store))).map((store) => {
+                  {Array.from(new Set(selectedRecipe.matchedSales.map(s => s.store))).map((store, idx) => {
                     const storeItems = selectedRecipe.matchedSales!.filter(s => s.store === store);
                     const storeAddress = storeItems[0]?.address;
                     const totalSavings = storeItems.reduce((sum, item) => sum + (item.regularPrice - item.salePrice), 0);
                     return (
                       <div key={store} className="store-sale">
-                        <p className="store-name"><strong>{store}</strong></p>
-                        {storeAddress && <p className="store-address">{storeAddress}</p>}
+                        <div className="store-header">
+                          <div>
+                            <p className="store-name"><strong>{store}</strong></p>
+                            {storeAddress && <p className="store-address">{storeAddress}</p>}
+                          </div>
+                          <button 
+                            className="store-skip-btn"
+                            title="This store is too far, try the next best deal"
+                            onClick={() => alert(`Moving to the next store with ${selectedRecipe.name}...`)}
+                          >
+                            Too Far
+                          </button>
+                        </div>
                         <ul className="store-items">
                           {storeItems.map((item, idx) => (
                             <li key={idx}>
