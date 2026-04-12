@@ -489,6 +489,108 @@ app.post('/api/import-recipe', async (req, res) => {
   }
 });
 
+// Search for ingredients and find recipes/stores
+app.get('/api/ingredient-search', (req, res) => {
+  const query = (req.query.q as string)?.toLowerCase() || '';
+  const lat = parseFloat(req.query.lat as string);
+  const lon = parseFloat(req.query.lon as string);
+  const radius = parseFloat(req.query.radius as string) || 1;
+
+  if (!query) {
+    return res.json({ recipes: [], sales: [] });
+  }
+
+  // Calculate distance in km using haversine formula
+  const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371; // Earth radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  // All possible sales (same as /api/sales endpoint)
+  const allSales = [
+    { itemId: 'sale_1', name: 'pork shoulder', regularPrice: 89, salePrice: 59, store: 'Netto Østerbro', address: 'Rantzausgade 47, 2100 København Ø' },
+    { itemId: 'sale_2', name: 'onion', regularPrice: 7, salePrice: 4, store: 'Netto Østerbro', address: 'Rantzausgade 47, 2100 København Ø' },
+    { itemId: 'sale_3', name: 'garlic', regularPrice: 8, salePrice: 5, store: 'Netto Østerbro', address: 'Rantzausgade 47, 2100 København Ø' },
+    { itemId: 'sale_4', name: 'cilantro', regularPrice: 6, salePrice: 4, store: 'Netto Østerbro', address: 'Rantzausgade 47, 2100 København Ø' },
+    { itemId: 'sale_5', name: 'tomatillos', regularPrice: 18, salePrice: 12, store: 'Netto Østerbro', address: 'Rantzausgade 47, 2100 København Ø' },
+    { itemId: 'sale_6', name: 'lime', regularPrice: 5, salePrice: 3, store: 'Netto Østerbro', address: 'Rantzausgade 47, 2100 København Ø' },
+    { itemId: 'sale_7', name: 'ground beef', regularPrice: 99, salePrice: 65, store: 'Netto Vesterbro', address: 'Istedgade 112, 1650 København V' },
+    { itemId: 'sale_8', name: 'bell pepper', regularPrice: 12, salePrice: 7, store: 'Netto Vesterbro', address: 'Istedgade 112, 1650 København V' },
+    { itemId: 'sale_9', name: 'chicken breast', regularPrice: 79, salePrice: 49, store: 'Super Brugsen Østerbro', address: 'Jagtvej 69, 2100 København Ø' },
+    { itemId: 'sale_10', name: 'cabbage', regularPrice: 12, salePrice: 8, store: 'Super Brugsen Østerbro', address: 'Jagtvej 69, 2100 København Ø' },
+    { itemId: 'sale_11', name: 'eggs', regularPrice: 25, salePrice: 18, store: 'Super Brugsen Østerbro', address: 'Jagtvej 69, 2100 København Ø' },
+    { itemId: 'sale_12', name: 'pasta', regularPrice: 12, salePrice: 8.5, store: 'Super Brugsen Østerbro', address: 'Jagtvej 69, 2100 København Ø' },
+    { itemId: 'sale_13', name: 'tomatoes', regularPrice: 15, salePrice: 10, store: 'Super Brugsen Østerbro', address: 'Jagtvej 69, 2100 København Ø' },
+    { itemId: 'sale_14', name: 'butter', regularPrice: 35, salePrice: 24, store: 'Super Brugsen Vesterbro', address: 'Vesterbrogade 68, 1620 København V' },
+    { itemId: 'sale_15', name: 'ground pork', regularPrice: 85, salePrice: 55, store: 'Rema 1000 Østerbro', address: 'Loftvej 8, 2100 København Ø' },
+    { itemId: 'sale_16', name: 'beef sirloin', regularPrice: 129, salePrice: 89, store: 'Rema 1000 Østerbro', address: 'Loftvej 8, 2100 København Ø' },
+    { itemId: 'sale_17', name: 'salmon', regularPrice: 139, salePrice: 89, store: 'Rema 1000 Østerbro', address: 'Loftvej 8, 2100 København Ø' },
+    { itemId: 'sale_18', name: 'ginger', regularPrice: 10, salePrice: 6, store: 'Rema 1000 Østerbro', address: 'Loftvej 8, 2100 København Ø' },
+    { itemId: 'sale_19', name: 'silk tofu', regularPrice: 15, salePrice: 10, store: 'Rema 1000 Østerbro', address: 'Loftvej 8, 2100 København Ø' },
+    { itemId: 'sale_20', name: 'chicken thighs', regularPrice: 69, salePrice: 44, store: 'Føtex Østerbro', address: 'Nørrebrogade 185, 2100 København Ø' },
+    { itemId: 'sale_21', name: 'mozzarella', regularPrice: 35, salePrice: 24, store: 'Føtex Østerbro', address: 'Nørrebrogade 185, 2100 København Ø' },
+    { itemId: 'sale_22', name: 'fish sauce', regularPrice: 14, salePrice: 9, store: 'Føtex Indre By', address: 'Nørregade 45, 1165 København K' },
+    { itemId: 'sale_23', name: 'chili oil', regularPrice: 16, salePrice: 11, store: 'Føtex Indre By', address: 'Nørregade 45, 1165 København K' },
+    { itemId: 'sale_24', name: 'pork chops', regularPrice: 99, salePrice: 69, store: 'Føtex Amager', address: 'Amagerbrogade 78, 2300 København S' },
+    { itemId: 'sale_25', name: 'lemongrass', regularPrice: 4, salePrice: 2.5, store: 'Bilka Nørrebro', address: 'Rantzausgade 59, 2100 København N' },
+    { itemId: 'sale_26', name: 'coconut milk', regularPrice: 12, salePrice: 8, store: 'Bilka Nørrebro', address: 'Rantzausgade 59, 2100 København N' },
+    { itemId: 'sale_27', name: 'beef steak', regularPrice: 159, salePrice: 109, store: 'Bilka Amager', address: 'Amager Center Vest, 2300 København S' },
+    { itemId: 'sale_28', name: 'shrimp', regularPrice: 149, salePrice: 99, store: 'Irma Nørrebro', address: 'Rantzausgade 70, 2100 København N' },
+    { itemId: 'sale_29', name: 'bacon', regularPrice: 69, salePrice: 49, store: 'Lidl Nørrebro', address: 'Rantzausgade 61, 2100 København N' },
+    { itemId: 'sale_30', name: 'rice', regularPrice: 18, salePrice: 12, store: 'Lidl Nørrebro', address: 'Rantzausgade 61, 2100 København N' },
+    { itemId: 'sale_31', name: 'miso paste', regularPrice: 18, salePrice: 12, store: 'Meny Indre By', address: 'Nørregade 33, 1165 København K' },
+    { itemId: 'sale_32', name: 'soy sauce', regularPrice: 15, salePrice: 10, store: 'Meny Indre By', address: 'Nørregade 33, 1165 København K' },
+  ];
+
+  // Filter sales by location if coords provided
+  let filteredSales = allSales;
+  if (!isNaN(lat) && !isNaN(lon)) {
+    const nearbyStores = STORES.filter(s => {
+      const distance = getDistance(lat, lon, s.lat, s.lon);
+      return distance <= radius;
+    });
+    const nearbyStoreNames = nearbyStores.map(s => s.name);
+    filteredSales = allSales.filter(sale => nearbyStoreNames.includes(sale.store));
+  }
+
+  // Search for matching sales
+  const matchingSales = filteredSales.filter(sale => 
+    sale.name.toLowerCase().includes(query)
+  );
+
+  // Find recipes that contain matching ingredients
+  const matchingRecipes = recipes.filter(recipe =>
+    recipe.ingredients.some((ing: any) =>
+      ing.name.toLowerCase().includes(query)
+    )
+  ).map((recipe: any) => ({
+    ...recipe,
+    matchingSalesCount: matchingSales.length,
+    relatedInSalesCount: recipe.ingredients.filter((ing: any) => 
+      matchingSales.some((sale: any) => 
+        sale.name.toLowerCase().includes(ing.name.toLowerCase())
+      )
+    ).length
+  })).sort((a: any, b: any) => 
+    b.relatedInSalesCount - a.relatedInSalesCount
+  ).slice(0, 10);
+
+  res.json({
+    query,
+    sales: matchingSales,
+    recipes: matchingRecipes,
+    salesCount: matchingSales.length,
+    recipesCount: matchingRecipes.length
+  });
+});
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
