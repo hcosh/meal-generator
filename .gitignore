@@ -17,3 +17,8 @@ yarn-error.log*
 .parcel/
 .next/
 out/
+
+# Contains recipes adapted from a cookbook; this repository is public
+web/thai.js
+web/index.html
+pi/public/index.html

@@ -1,8 +1,14 @@
 # Meal Generator - v0.1
 
-Authentic recipes with Copenhagen grocery sales integration. Sales data is currently a hard-coded sample.
+Store recipes, get suggestions based on your taste, and send a shopping list to iOS Reminders.
 
-**Start here:** [docs/SOP.md](docs/SOP.md) covers how recipes are added, what a person does in the app, and what is real, sample or not built. The brief behind it is [docs/cookbook-prompt.md](docs/cookbook-prompt.md).
+The current app is in `web/` and has three tabs: For you, Recipes and List. Build it with `node web/build.js`. The build needs `web/thai.js`, which is not in this public repository because it is adapted from a cookbook.
+
+To run it on a Raspberry Pi, follow [pi/README.md](pi/README.md).
+
+Everything below from Project Structure onwards describes the older app in `backend/` and `frontend/`. Its location, search and sales features are no longer part of the plan.
+
+**Start here:** [docs/SOP.md](docs/SOP.md) covers how recipes are added, and what a person does in the app. The brief behind it is [docs/cookbook-prompt.md](docs/cookbook-prompt.md).
 
 ## Project Structure
 
