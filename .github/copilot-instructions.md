@@ -1,5 +1,15 @@
 # Meal Generator - Workspace Setup
 
+## Working Rules
+
+Follow [docs/SOP.md](../docs/SOP.md) for adding recipes and changing the app. In short:
+
+- Copy source quantities exactly. Put a visible note on gaps or likely mistakes; never fix them silently.
+- Write recipe steps in your own words. Do not copy source text or photos, or commit source PDFs. The repository is public.
+- Label anything that did not come from the source.
+- Do not present sample or placeholder data as real. Sales, prices, stores and imported ingredients are placeholders today.
+- Update the user-step table in the SOP whenever a step or its status changes.
+
 ## Project Overview
 
 Meal Generator is a full-stack web app for discovering authentic recipes with Copenhagen grocery sales integration.
@@ -42,7 +52,7 @@ npm run dev
 ```
 
 This launches:
-- Backend on **http://localhost:5000**
+- Backend on **http://localhost:5000** (the frontend calls 5001; see Known problems in the SOP)
 - Frontend on **http://localhost:3000**
 
 Backend will load 20 recipes from `backend/data/recipes.json`.

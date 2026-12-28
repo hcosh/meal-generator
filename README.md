@@ -1,6 +1,8 @@
 # Meal Generator - v0.1
 
-Authentic recipes with Copenhagen grocery sales integration.
+Authentic recipes with Copenhagen grocery sales integration. Sales data is currently a hard-coded sample.
+
+**Start here:** [docs/SOP.md](docs/SOP.md) covers how recipes are added, what a person does in the app, and what is real, sample or not built. The brief behind it is [docs/cookbook-prompt.md](docs/cookbook-prompt.md).
 
 ## Project Structure
 
@@ -61,11 +63,11 @@ npm install
 npm run dev
 ```
 
-Or run separately:
+The frontend currently calls port 5001, so `npm run dev` alone will not load recipes. Until that is fixed, run them separately:
 
 ```bash
 # Terminal 1: Backend
-cd backend && npm run dev
+cd backend && PORT=5001 npm run dev
 
 # Terminal 2: Frontend
 cd frontend && npm run dev
