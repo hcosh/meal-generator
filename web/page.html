@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Måltid Maker</title>
+<meta name="claude:search" content="A personal recipe box with three tabs. For you suggests what to cook from dishes you love, Recipes stores recipes with scaling, steps and timers and finds new ones on trusted websites, and List combines the chosen dishes into a shopping list to copy into a reminders app. Bright lime page with illustrated bowls. Also a cookbook, meal picker and grocery list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700;800&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14180c);--ink:light-dark(#1d2410,#f1f4e2);--mut:light-dark(#56603f,#b4bd9a);--lime:light-dark(#c5d031,#39450f);--soft:light-dark(#f3f6d8,#20270f);--line:light-dark(#d9dfb4,#3b4622);--red:light-dark(#c9211e,#ff7a66);--btn:light-dark(#1d2410,#e3ee6a);--btnink:light-dark(#fff,#14180c);--gap:light-dark(#ffe9a8,#4a3a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Sarabun,system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2,h3{font-family:Kanit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:28px;font-weight:800}h2{font-size:clamp(30px,5vw,46px);font-weight:800}h3{font-size:23px;font-weight:700}
+p{margin:0}a{color:inherit}.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]),.btn{min-height:44px;border-radius:22px;border:2px solid var(--ink);background:transparent;padding:6px 16px;font-size:16px}
+.btn{display:inline-flex;align-items:center;font-weight:600;text-decoration:none}
+button{cursor:pointer;font-weight:600}button:hover,.btn:hover{text-decoration:underline}
+button[aria-pressed=true],.go{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.plain{border:0;text-align:left;padding-inline:4px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select option{background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hd{justify-content:space-between;gap:12px}
+.top{background:var(--lime);padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px}.top .w{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#nav{display:flex;gap:8px}#nav button{display:flex;gap:8px;align-items:center;border:0}#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav [aria-current]{background:var(--btn);color:var(--btnink)}
+.view{padding-block:24px;display:grid;gap:20px}
+.mut,small{color:var(--mut);font-size:15px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.pick{background:var(--c);color:#fff;border-radius:24px;padding:18px;display:grid;gap:12px;align-content:space-between}
+.pick svg{width:min(100%,230px);display:block;margin:auto}.pick h3{font-size:27px}
+.pick button,.hero button,.hero .btn{border-color:#fff}.pick .go,.hero .go,.hero [aria-pressed=true]{background:#fff;color:#1d2410}
+.pick .open{border:0;border-radius:16px;padding:0;display:grid;gap:12px;color:inherit;font-weight:400;width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px}
+.tiles button{border:0;border-radius:20px;padding:0 0 6px;display:grid;gap:4px;align-content:start;text-align:left;line-height:1.25}
+.tiles .im{display:block;border-radius:20px;padding:12px;background:var(--c)}.tiles svg{width:100%;display:block}
+.tiles button[aria-pressed=true]{background:var(--btn);padding:0 0 8px}.tiles .tx{padding-inline:6px}.tiles small{display:block;font-weight:400}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px}.chips button{flex:none}
+.hero{color:#fff;background:var(--c)}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:12px 20px;align-items:center;padding-block:16px 24px}
+.hero svg{width:100%;max-height:300px}.hero .txt{display:grid;gap:12px;justify-items:start}.hero .th{font:500 21px/1.4 Kanit,sans-serif}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;padding-block:28px}.cols>div{display:grid;gap:14px;align-content:start}
+ul,ol{list-style:none;margin:0;padding:0}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:9px 0;cursor:pointer;flex:1}
+.chk input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:light-dark(#6d7d10,#c5d031)}.chk b{font-weight:700}
+.ing li,.buy li,.menu li{border-bottom:1px solid var(--line)}.ing .chk:has(:checked) span,.buy .chk:not(:has(:checked)) span{opacity:.6;text-decoration:line-through}
+.buy{columns:2 320px;column-gap:36px}.buy li{display:flex;gap:8px;align-items:center;break-inside:avoid}.buy li button{border:0;font-size:15px;color:var(--mut);padding-inline:8px}
+.menu li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0}.menu svg{width:52px;height:52px;flex:none}.menu li{flex-wrap:nowrap}.menu .nm{flex:1 1 0}.menu li>button:last-child{border:0;padding-inline:6px;font-size:15px;color:var(--mut)}.menu select{padding-inline:10px}
+.box{background:var(--soft);border-radius:18px;padding:16px;display:grid;gap:10px}
+#steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
+#steps .n{font:800 30px/1 Kanit,sans-serif;color:var(--red)}
+.gap{background:var(--gap);border-radius:12px;padding:10px 14px;font-size:16px;margin-top:10px}.tbtn{margin-top:10px}
+textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:14px;background:transparent;padding:12px;font-size:16px}
+.form{display:grid;gap:14px;max-width:820px}.form label{display:grid;gap:4px;font-weight:600}.form label input{width:100%}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.err{color:var(--red);font-weight:600}
+#tm,.tm{display:flex;flex-wrap:wrap;gap:8px}#tm{position:fixed;inset:auto 0 0;padding:10px 16px;background:var(--bg);border-top:2px solid var(--ink);z-index:4}#tm:empty,.tm:empty{display:none}
+.t{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:22px;padding-left:16px}.t b{font:700 22px/1 Kanit,sans-serif;font-variant-numeric:tabular-nums}.t.done{background:#c9211e;color:#fff}.t button{border:0;white-space:nowrap}::placeholder{color:var(--mut);opacity:1}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--bg);color:var(--ink)}
+.ck{min-height:100%;display:grid;grid-template-rows:auto 1fr auto auto;gap:16px;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,5vw) calc(18px + env(safe-area-inset-bottom,0px))}
+.ck .big{font:500 clamp(26px,4.6vw,50px)/1.25 Kanit,sans-serif;align-self:center;max-width:24em}.ck .big .gap{font:17px/1.5 Sarabun,sans-serif;max-width:38em}
+.ck .nav button{flex:1 1 90px;min-height:64px;font-size:20px;border-radius:32px}
+footer{font-size:15px;color:var(--mut);padding-block:20px}
+.found li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.found .nm{flex:1 1 240px;overflow-wrap:anywhere}.found small{display:block}button:disabled{opacity:.5}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}details summary::before{content:"+";width:1.2em;font-size:22px}details[open] summary::before{content:"–"}
+.help li{padding:4px 0}.help{list-style:decimal;padding-left:1.3em}
+@media(max-width:759px){#nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}#nav button{flex:1;flex-direction:column;gap:2px;font-size:14px;line-height:1.2;padding:6px 2px;border-radius:14px}#tm{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+.cols{grid-template-columns:minmax(0,1fr);gap:28px}.hero .w{grid-template-columns:minmax(0,1fr) 36%;align-items:start}.hero .txt{display:contents}.hero .ttl{grid-area:1/1}.hero svg{grid-area:1/2}.hero .txt>:not(.ttl){grid-column:1/-1}}
+</style></head><body>
+<header class="top"><div class="w"><h1>Måltid Maker</h1><nav id="nav" aria-label="Tabs">
+<button data-v="for-you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11Z"/></svg>For you</button>
+<button data-v="recipes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/></svg>Recipes</button>
+<button data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M12 7h8M12 14h8M12 20h8M4 20h3"/></svg><span id="ln">List</span></button></nav></div></header>
+<main id="main"></main>
+<footer class="w"><p>Thai book recipes: <i>Trichada, The Cookery Home</i>. Steps are reworded, and yellow notes are additions. “Leave out” checks listed ingredients only, so read labels if you have an allergy. <span id="sync"></span></p></footer>
+<div id="tm" role="status"></div>
+<dialog id="dlg" aria-label="Cook mode"></dialog>
+<script>
+{
+/*APP*/
+}
+</script></body></html>

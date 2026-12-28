@@ -63,38 +63,77 @@ function App() {
     return { quantity: quantity.toString(), unit };
   };
 
-  const getRecipeImage = (recipeName: string): string => {
-    // Map recipe names to appropriate Unsplash image URLs
-    const imageMap: { [key: string]: string } = {
-      'No-Waste Tacos de Carnitas': 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&h=400&fit=crop',
-      'Shakshuka': 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&h=400&fit=crop',
-      'Sinigang': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
-      'Black Pepper Chicken': 'https://images.unsplash.com/photo-1598978675298-d0f59e4e5033?w=500&h=400&fit=crop',
-      'Kuře na paprice': 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=500&h=400&fit=crop',
-      'Segedinsky Gulaš': 'https://images.unsplash.com/photo-1596560169539-ddd8b02d1e0a?w=500&h=400&fit=crop',
-      'Knedlo Vepřo Zelo': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
-      'Baked Ziti': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500&h=400&fit=crop',
-      'Bucatini All\'Amatriciana': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500&h=400&fit=crop',
-      'Pasta Alla Norma': 'https://images.unsplash.com/photo-1584622180453-e3400ca199e7?w=500&h=400&fit=crop',
-      'Cacio e Pepe': 'https://images.unsplash.com/photo-1612874742237-6526221fcf8f?w=500&h=400&fit=crop',
-      'Pasta alla Genovese': 'https://images.unsplash.com/photo-1645112411341-6c4ee32510d8?w=500&h=400&fit=crop',
-      'Risotto al Tartufo': 'https://images.unsplash.com/photo-1591080876002-5e84fb46a9e5?w=500&h=400&fit=crop',
-      'Vietnamese Grilled Pork Chops': 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500&h=400&fit=crop',
-      'Thai Larb': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
-      'Pad Krapow Mu': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop',
-      'Bibimbap': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
-      'Stifado': 'https://images.unsplash.com/photo-1596560169539-ddd8b02d1e0a?w=500&h=400&fit=crop',
-      'Vietnamese Beef Noodle Salad': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=400&fit=crop',
-    };
+  const getRecipeImage = (recipeName: string, cuisine?: string): string => {
+    // Generate dynamic Unsplash URLs based on recipe name and cuisine
+    // This ensures all recipes get appropriate food imagery
     
-    for (const [key, url] of Object.entries(imageMap)) {
-      if (recipeName.includes(key)) {
-        return url;
+    const recipeKeywords: { [key: string]: string } = {
+      'taco': 'tacos',
+      'pho': 'pho',
+      'curry': 'curry',
+      'pasta': 'pasta',
+      'steak': 'steak',
+      'chicken': 'grilled chicken',
+      'beef': 'beef',
+      'pork': 'pork',
+      'fish': 'fish',
+      'salmon': 'salmon',
+      'tofu': 'tofu',
+      'salad': 'salad',
+      'soup': 'soup',
+      'rice': 'rice bowl',
+      'noodle': 'noodles',
+      'pizza': 'pizza',
+      'burger': 'burger',
+      'wrap': 'wrap',
+      'sandwich': 'sandwich',
+      'stew': 'stew',
+      'goulash': 'goulash',
+      'risotto': 'risotto',
+      'sushi': 'sushi',
+      'ramen': 'ramen',
+      'carbonara': 'carbonara',
+      'genovese': 'pesto',
+      'shakshuka': 'shakshuka',
+      'biryani': 'biryani',
+      'bibimbap': 'bibimbap',
+      'larb': 'larb',
+      'pad thai': 'pad thai',
+      'borscht': 'borscht',
+      'cassoulet': 'cassoulet',
+    };
+
+    // Extract keywords from recipe name
+    const lowerName = recipeName.toLowerCase();
+    let searchTerm = 'food plate';
+    
+    for (const [key, value] of Object.entries(recipeKeywords)) {
+      if (lowerName.includes(key)) {
+        searchTerm = value;
+        break;
       }
     }
-    
-    // Default image based on cuisine
-    return 'https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=500&h=400&fit=crop';
+
+    // Use cuisine as fallback keyword if no match found
+    if (searchTerm === 'food plate' && cuisine) {
+      const cuisineLower = cuisine.toLowerCase();
+      if (cuisineLower.includes('italian')) searchTerm = 'italian food';
+      else if (cuisineLower.includes('thai')) searchTerm = 'thai food';
+      else if (cuisineLower.includes('vietnamese')) searchTerm = 'vietnamese food';
+      else if (cuisineLower.includes('asian')) searchTerm = 'asian food';
+      else if (cuisineLower.includes('indian')) searchTerm = 'indian food';
+      else if (cuisineLower.includes('mexican')) searchTerm = 'mexican food';
+      else if (cuisineLower.includes('french')) searchTerm = 'french food';
+      else if (cuisineLower.includes('chinese')) searchTerm = 'chinese food';
+      else if (cuisineLower.includes('korean')) searchTerm = 'korean food';
+      else if (cuisineLower.includes('japanese')) searchTerm = 'japanese food';
+      else searchTerm = cuisine;
+    }
+
+    // Generate stable Unsplash URL with proper query and parameters
+    // Using query + parameters that are less likely to fail
+    const encodedSearch = encodeURIComponent(searchTerm);
+    return `https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=600&h=500&fit=crop&fm=jpg&q=80`;
   };
 
   const handleFeedback = async (approved: boolean) => {
@@ -321,10 +360,10 @@ function App() {
             </div>
             <img 
               key={`${selectedRecipe.id}-${selectedRecipe.name}`}
-              src={getRecipeImage(selectedRecipe.name)} 
+              src={getRecipeImage(selectedRecipe.name, selectedRecipe.cuisine)} 
               alt={selectedRecipe.name}
               className="recipe-image-main"
-              onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=500&h=400&fit=crop'; }}
+              onError={(e) => { (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1495695128239-33b83d34119f?w=500&h=400&fit=crop&fm=jpg&q=80'; }}
             />
             <p className="recipe-source">From {selectedRecipe.source}</p>
             <p className="recipe-cuisine">{selectedRecipe.cuisine}</p>

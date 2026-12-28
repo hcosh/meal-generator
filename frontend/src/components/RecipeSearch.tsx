@@ -11,6 +11,7 @@ interface Recipe {
   feedback?: any;
   score?: number;
   meatSavings?: number;
+  totalSavings?: number;
   matchedSales?: SaleItem[];
 }
 
@@ -37,6 +38,7 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
   const [loading, setLoading] = useState(true);
   const [sales, setSales] = useState<SaleItem[]>([]);
   const [recipesWithScores, setRecipesWithScores] = useState<Recipe[]>([]);
+  const [searchResults, setSearchResults] = useState<{ sales: any[], recipes: any[] } | null>(null);
 
 
 
@@ -83,6 +85,33 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
     fetchSales();
   }, [coords]);
 
+  // Search for ingredients and sales when search term changes
+  useEffect(() => {
+    if (!externalSearchTerm.trim() || !coords) {
+      setSearchResults(null);
+      return;
+    }
+
+    const searchIngredients = async () => {
+      try {
+        const response = await fetch(
+          `http://localhost:5001/api/ingredient-search?q=${encodeURIComponent(externalSearchTerm)}&lat=${coords.lat}&lon=${coords.lon}&radius=1`
+        );
+        const data = await response.json();
+        if (data.sales && data.sales.length > 0) {
+          setSearchResults(data);
+        } else {
+          setSearchResults(null);
+        }
+      } catch (error) {
+        console.error('Failed to search ingredients:', error);
+        setSearchResults(null);
+      }
+    };
+
+    searchIngredients();
+  }, [externalSearchTerm, coords]);
+
   // Score recipes based on ingredient matches with sales
   useEffect(() => {
     if (recipes.length === 0 || sales.length === 0) {
@@ -98,6 +127,7 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
     const scored = recipes
       .map((recipe) => {
         let matchCount = 0;
+        let totalSavings = 0;
         let meatSavings = 0;
         const matches: string[] = [];
         const matchedSales: SaleItem[] = [];
@@ -108,24 +138,26 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
             matchCount++;
             matches.push(`${ing.name} → ${saleMatch.name}`);
             matchedSales.push(saleMatch);
+            const savings = saleMatch.regularPrice - saleMatch.salePrice;
+            totalSavings += savings;
+            
             if (ing.category === 'meat') {
-              const savings = saleMatch.regularPrice - saleMatch.salePrice;
               meatSavings += savings;
               console.log(`  🥩 Meat match: ${ing.name} saves DKK ${savings}`);
             }
           }
         });
 
-        const score = (matchCount / recipe.ingredients.length) * 100 + meatSavings * 2;
+        const score = (matchCount / recipe.ingredients.length) * 100 + totalSavings * 2;
         if (matches.length > 0) {
-          console.log(`✅ ${recipe.name}: ${matchCount}/${recipe.ingredients.length} ingredients, score=${score.toFixed(1)}`);
+          console.log(`✅ ${recipe.name}: ${matchCount}/${recipe.ingredients.length} ingredients, total_savings=DKK${totalSavings}, score=${score.toFixed(1)}`);
         } else {
           console.log(`❌ ${recipe.name}: no matches`);
         }
-        return { ...recipe, score, meatSavings, matchedSales };
+        return { ...recipe, score, meatSavings, totalSavings, matchedSales };
       })
       .filter((r) => r.score! > 0)
-      .sort((a, b) => (b.meatSavings || 0) - (a.meatSavings || 0) || (b.score || 0) - (a.score || 0));
+      .sort((a, b) => (b.totalSavings || 0) - (a.totalSavings || 0) || (b.score || 0) - (a.score || 0));
 
     console.log('📊 Recipes with score > 0:', scored.length);
     setRecipesWithScores(scored);
@@ -135,16 +167,22 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
 
   const filteredRecipes = displayRecipes
     .filter((recipe) => {
-      // Filter by search term
+      // Filter by search term (now includes ingredients)
       if (externalSearchTerm) {
         const term = externalSearchTerm.toLowerCase();
-        const matches = (
+        const recipeMatch = (
           recipe.name.toLowerCase().includes(term) ||
           recipe.cuisine?.toLowerCase().includes(term) ||
           recipe.tags?.some((tag) => tag.toLowerCase().includes(term)) ||
           recipe.source?.toLowerCase().includes(term)
         );
-        if (!matches) return false;
+        
+        // Also search through ingredients
+        const ingredientMatch = recipe.ingredients?.some(
+          (ing) => ing.name.toLowerCase().includes(term)
+        );
+        
+        if (!recipeMatch && !ingredientMatch) return false;
       }
 
       // Filter by tab
@@ -169,6 +207,34 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
 
       {!loading && (
         <>
+          {/* Show sales results if search matches */}
+          {searchResults && searchResults.sales.length > 0 && (
+            <div style={{ marginBottom: '20px', padding: '12px', backgroundColor: 'rgba(76, 255, 76, 0.1)', borderRadius: '4px', borderLeft: '3px solid #4cff4c' }}>
+              <h4 style={{ margin: '0 0 10px 0', color: '#4cff4c' }}>
+                🛒 Stores with "{externalSearchTerm}" on Sale
+              </h4>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {Array.from(new Set(searchResults.sales.map((s: any) => s.store)))
+                  .map((store: string) => {
+                    const storeItems = searchResults.sales.filter((s: any) => s.store === store);
+                    const storeData = storeItems[0];
+                    return (
+                      <div key={store} style={{ fontSize: '0.9rem', backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '8px', borderRadius: '3px' }}>
+                        <p style={{ margin: '0 0 4px 0', fontWeight: 'bold', color: '#ffffff' }}>{store}</p>
+                        <p style={{ margin: '0 0 4px 0', color: '#aaa', fontSize: '0.8rem' }}>{storeData.address}</p>
+                        {storeItems.map((item: any, idx: number) => (
+                          <p key={idx} style={{ margin: '4px 0', color: '#4cff4c', fontSize: '0.85rem' }}>
+                            {item.name}: DKK {item.salePrice} <span style={{ textDecoration: 'line-through', color: '#666' }}>DKK {item.regularPrice}</span>
+                          </p>
+                        ))}
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+          )}
+
+          {/* Show recipe results */}
           <p style={{ fontSize: '0.9rem', color: '#666', margin: '0 0 10px 0' }}>
             {coords
               ? `${filteredRecipes.length} recipes with ingredients on sale`
@@ -186,9 +252,9 @@ function RecipeSearch({ onSelectRecipe, location, coords, filterTab = 'all', fav
               <div className="recipe-card-info">
                 <h3>{recipe.name}</h3>
                 <p className="source">{recipe.source}</p>
-                {coords && recipe.meatSavings && recipe.meatSavings > 0 && (
+                {coords && recipe.totalSavings && recipe.totalSavings > 0 && (
                   <p style={{ color: '#4cff4c', margin: '5px 0', fontWeight: 'bold', fontSize: '0.85rem' }}>
-                    Save DKK {Math.round(recipe.meatSavings)}
+                    Save DKK {Math.round(recipe.totalSavings)}
                   </p>
                 )}
               </div>
