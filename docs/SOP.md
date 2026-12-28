@@ -24,15 +24,16 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 | --- | --- |
 | 1. Set your taste | First visit: tap a few dishes you love and anything to leave out. Change it later under My taste |
 | 2. Decide | For you shows up to three dishes, each with a reason. Tap Add to list, or Not now to hide it until tomorrow |
-| 3. Browse | Recipes shows every dish, with filters for loved, 30 minutes or less, added or edited, and cuisine. There is no search box |
-| 4. Add a recipe | Paste its text, tap Fill in the form, check every line, save. On the Pi, a link also works if the site allows it |
-| 5. Edit a recipe | Change any field, including built-in recipes. Deleted recipes can be restored |
-| 6. Open a recipe | Pick servings, tick off ingredients, choose homemade or bought curry paste, write notes |
-| 7. Shop | List combines the chosen dishes. Untick what is at home, or tap Always have to keep it off future lists |
-| 8. Send to Reminders | Copy for Reminders copies one item per line. Paste it, or run the one-tap iPhone shortcut described on the List tab |
-| 9. Cook | One large step at a time, with timers |
-| 10. Back up or move | My taste, then Back up or move my data. Copies everything saved, or loads a copy |
-| 11. Rate | Loved it, Fine or Not again. This changes the suggestions |
+| 3. Browse | Recipes shows every dish, with filters for loved, 30 minutes or less, added or edited, and cuisine. |
+| 4. Find a recipe online | Recipes, then Find online. Searches only the websites you trust, which you can edit there. Save fills in the form to check. Pi version only for now |
+| 5. Add a recipe | Paste its text, tap Fill in the form, check every line, save. On the Pi, a link also works if the site allows it |
+| 6. Edit a recipe | Change any field, including built-in recipes. Deleted recipes can be restored |
+| 7. Open a recipe | Pick servings, tick off ingredients, choose homemade or bought curry paste, write notes |
+| 8. Shop | List combines the chosen dishes. Untick what is at home, or tap Always have to keep it off future lists |
+| 9. Send to Reminders | Copy for Reminders copies one item per line. Then run the “Meal list” iPhone shortcut, set up once from the List tab |
+| 10. Cook | One large step at a time, with timers |
+| 11. Back up or move | My taste, then Back up or move my data. Copies everything saved, or loads a copy |
+| 12. Rate | Loved it, Fine or Not again. This changes the suggestions |
 
 ### How suggestions are chosen
 
@@ -42,14 +43,13 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 
 ### Limits
 
-- The 20 recipes from `backend/data/recipes.json` have no cooking steps yet. Paste them in through Edit recipe.
-- The smashburger recipe says it serves 4 but lists 2 buns and 2 cheese slices.
-- Not yet tested on a real iPhone: account sync, the Reminders shortcut and the Home Screen app. The Pi version has been tested on a Mac, not on a Pi.
-- Sites used by 7 of the 20 original recipes let the Pi read them. The rest need their steps pasted.
+- **The 20 recipes from `backend/data/recipes.json` are not reliable.** Seven were compared with the pages they link to on 28 December 2026 and none matched. The app marks all 20 until their ingredients are replaced.
+- Not yet tested on a real iPhone: account sync, the Pi version's shortcut button and the Home Screen app. Copying the list and running the shortcut by hand works. The Pi version has been tested on a Mac, not on a Pi.
+- Your trusted websites start as the 11 sites the 20 older recipes link to. The Pi can search and save from six of them: The Woks of Life, Once Upon a Chef, iFOODreal, Delightful Plate, My Korean Kitchen and Dimitra's Dishes. It can find recipes on foodiekake.substack.com and rohlik.cz but not fill them in, so paste those. It leaves alone the ones that refuse automated readers, such as Serious Eats and Just One Cookbook, and says so. Claude can still find recipes there, and you can always paste a recipe in.
 
 ### Removed from the plan
 
-Location, search, sales, stores, Too Far, Approve/Reject, similar recipes and stock photos. The older app in `backend/` and `frontend/` still contains them.
+Location, sales, stores, Too Far, Approve/Reject, similar recipes and stock photos. The older app in `backend/` and `frontend/` still contains them.
 
 ## 3. Change the app
 

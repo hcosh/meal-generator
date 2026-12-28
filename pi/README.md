@@ -87,3 +87,7 @@ sudo systemctl stop maltid-maker && cp ~/maltid-data/backups/maltid-2026-12-28.d
 - `shell.js` connects the app to that server. `web/build.js` adds it to the page.
 - Link reading uses the recipe data sites publish for search engines. Sites that refuse automated readers need their text pasted instead.
 - `public/index.html` is ignored by git because it contains recipes adapted from a cookbook. Copy the folder with `scp`, not from GitHub.
+
+## Finding recipes online
+
+Recipes, then Find online, searches the websites you trust. The Pi reads each site's own list of pages, so the first search of a site can take up to 20 seconds and later ones that day are quick. It follows each site's `robots.txt` and never works around a site that refuses.
