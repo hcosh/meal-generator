@@ -26,7 +26,7 @@ One small JSON object per record. The name pattern in `web/app.js` (`KEY`) and `
 | --- | --- |
 | `r-<recipe id>` | `x` servings multiplier (0 = off the list), `paste`, `note`, `cooked`, `last`, `love`, `skip` |
 | `i-<ingredient>` | `have`, `skip` (older records may also hold `got`) |
-| `u-<recipe id>` | An added or edited recipe: `en, cuisine, serves, mins, url, ing[], st[], del`, `part` (true if the source was not fully read) |
+| `u-<recipe id>` | An added or edited recipe: `en, cuisine, serves, prep, cook, mins, url, ing[], st[], del` (times in minutes, 0 if unknown; `mins` is the total), `part` (true if the source was not fully read) |
 | `taste` | `avoid[]`, `words`, `done` |
 | `extras` | `items[]` |
 | `sites` | `list[]`, the trusted websites as host names, such as `thewoksoflife.com` |
@@ -39,13 +39,13 @@ Each edition sets `window.mmFinder`, or leaves it unset if search is unavailable
 await mmFinder.search(query, sites, {signal})
 // -> {results: [{en, url, site, about}], missed: [{site, why}]}
 await mmFinder.open(result, {signal})
-// -> {en, cuisine, serves, mins, url, ing: [String], st: [String], complete: Boolean}
+// -> {en, cuisine, serves, prep, cook, mins, url, ing: [String], st: [String], complete: Boolean}
 ```
 
 - `query` is what the person typed, 1 to 120 characters. `sites` is 1 to 20 host names.
 - `results`: at most 12, best first, no duplicate `url`. `site` is the matching entry from `sites`. Every `url` is `https` and on that site or its subdomain. Anything else is dropped. `about` is at most 160 characters, or empty.
 - `missed`: each site that could not be searched, with a short reason to show the person. One failed site never fails the search.
-- `open`: ingredients as written by the source ("2 cloves garlic, chopped"). `serves` and `mins` are whole numbers or `null`. Missing values are `null`, `""` or `[]`, never guesses.
+- `open`: ingredients as written by the source ("2 cloves garlic, chopped"). `serves`, `prep`, `cook` and `mins` (total) are whole numbers or `null`. Missing values are `null`, `""` or `[]`, never guesses.
 - `complete` is `false` when any ingredient or step may be missing. The app then warns the person. Leave it out only when the whole page was read.
 - Both throw `Error` with a plain-English message that can be shown as it is.
 - Results are plain text. The app escapes them.

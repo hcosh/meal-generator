@@ -1,6 +1,6 @@
 // Runs the app against a stand-in page and account, for node web/check.js. Every case here was once a real fault.
 const fs=require("fs"),vm=require("vm"),path=require("path"),rd=f=>fs.readFileSync(path.join(__dirname,f),"utf8");
-const RJ=JSON.parse(rd("../backend/data/recipes.json")),M=require("./merge.js")(RJ),sleep=ms=>new Promise(r=>setTimeout(r,ms)),copy=v=>JSON.parse(JSON.stringify(v));
+const RJ=JSON.parse(rd("recipes.json")),M=require("./merge.js")(RJ),sleep=ms=>new Promise(r=>setTimeout(r,ms)),copy=v=>JSON.parse(JSON.stringify(v));
 async function app({ls={},docs=null,finder=null,hash=""}={}){
 const store=new Map(Object.entries(ls).map(([k,v])=>[k,JSON.stringify(v)])),els={},on={},w={};
 const el=i=>els[i]??={id:i,innerHTML:"",textContent:"",value:"",dataset:{},open:false,addEventListener(){},focus(){},blur(){},close(){this.open=false},showModal(){this.open=true},querySelector(){},select(){}};
@@ -15,11 +15,15 @@ await sleep(20);const fire=(t,target)=>(on[t]||[]).forEach(f=>f({target,preventD
 return{T:w.T,srv,err,$:el,document,fire,store,click:(ds,id="")=>{const b={dataset:ds,id};fire("click",{closest:()=>b})}}}
 module.exports=async ok=>{let a;const done={taste:{done:true}},eq=(x,y,m)=>ok(JSON.stringify(x)===JSON.stringify(y),`app: ${m}: got ${JSON.stringify(x)}`);
 // Every screen draws, with hostile text in every saved field
-const X='"><img src=x onerror=alert(1)>',bad={en:X,cuisine:X,serves:X,mins:X,url:'https://x.com/"'+X,ing:["1|"+X+"|"+X,X],st:[X],part:true};
+const X='"><img src=x onerror=alert(1)>',bad={en:X,cuisine:X,serves:X,mins:X,prep:X,cook:X,url:'https://x.com/"'+X,ing:["1|"+X+"|"+X,X],st:[X],part:true};
 const hostile={"thai-state":{"u-my-1":bad,"u-my-2":{...bad,url:"javascript:alert(1)",st:"text",serves:4},"u-my-3":null,"r-my-1":{x:1,note:X,last:"2026-01-01",cooked:1,love:"loved"},"r-my-2":{x:1},extras:{items:[X]},taste:{done:true,words:X},sites:{list:[X,"a.com"]}},"mm-draft":{id:"",en:X,cuisine:X,serves:X,mins:X,url:"https://x.com/"+X,ing:X,st:X,raw:X}};
 const F={search:async()=>({results:[{en:X,url:'https://a.com/'+X,site:X,about:X}],missed:[{site:X,why:X}]}),open:async x=>({en:"Found",cuisine:"X",serves:null,mins:null,url:x.url,ing:["2 lb boneless, skinless chicken thighs"],st:["Cook."],complete:false})};
 a=await app({ls:hostile,finder:F});ok(!a.err,"app: does not start: "+a.err);if(a.err)return;
 const views=["for-you","recipes","list","taste","add","find","my-1","my-2","edit-my-1",...Object.keys(a.T.by)];for(const v of views){let e="";try{a.T.go(v);if(v==="find"){a.fire("submit",{id:"qf"});a.$("qi").value="x";a.fire("submit",{id:"qf"});await sleep(5)}}catch(x){e=x.message}const o=a.$("main").innerHTML;ok(!e&&o.length>200,`app: ${v} does not draw: ${e}`);ok(!/<img|href="(?!https?:|shortcuts:)/i.test(o),`app: unescaped text on ${v}`)}
+// Cook mode shows every step, and thumbnails show times without inventing any
+a=await app({hash:"#green-curry"});a.click({cook:""});const ck=a.$("dlg").innerHTML,gc=a.T.by["green-curry"];ok((ck.match(/class="n"/g)||[]).length===gc.st.length&&ck.includes("Homemade paste"),"app: cook mode must show every step");
+a.T.go("recipes");const ti=a.$("main").innerHTML;ok(ti.includes("<span>Prep 15 min</span><span>Cook 20 min</span>")&&ti.includes("<span>Cook 3 h</span>"),"app: thumbnails need prep and cook times");ok((ti.match(/No times in the book/g)||[]).length===22,"app: the book gives no times, so none may be shown");
+a=await app({ls:{"thai-state":{"u-recipe-003":{en:"Mapo",ing:["1|x"],st:[],mins:35},"u-recipe-007":{en:"BPC",ing:["1|x"],st:[],mins:50}}}});eq([a.T.by["recipe-003"].prep,a.T.by["recipe-007"].prep,a.T.by["recipe-007"].mins],[15,0,50],"times in edits from earlier versions");
 // Notes and two devices
 a=await app({docs:{"r-green-curry":{note:"old"},...copy(done)},hash:"#green-curry"});const note=Object.assign(a.$("note"),{tagName:"TEXTAREA",value:"old",dataset:{note:"green-curry"}});a.document.activeElement=note;
 a.srv.docs["r-green-curry"]={note:"NEW"};a.srv.snap();await sleep(10);a.document.activeElement=null;a.fire("focusout",note);await sleep(20);eq(a.srv.docs["r-green-curry"].note,"NEW","an untouched note must not replace a newer one");

@@ -679,6 +679,7 @@ def read_recipe(page, url):
             serves = re.search(r"\d+", " ".join(map(str, as_list(r.get("recipeYield")))))
             return {"en": clean(r.get("name")), "cuisine": clean((as_list(r.get("recipeCuisine")) or [""])[0]),
                     "serves": int(serves.group()) if serves else None,
+                    "prep": minutes(r.get("prepTime")) or None, "cook": minutes(r.get("cookTime")) or None,
                     "mins": minutes(r.get("totalTime")) or minutes(r.get("prepTime")) + minutes(r.get("cookTime")) or None,
                     "url": url, "ing": [x for x in map(tidy, as_list(r.get("recipeIngredient"))) if x],
                     "st": steps(r.get("recipeInstructions"))}

@@ -1,6 +1,6 @@
 # Standard operating procedure
 
-How recipes get into Meal Generator (Måltid Maker), and how a person uses it. The rules come from the brief in [cookbook-prompt.md](cookbook-prompt.md). Update this file in the same commit as any change to a user step.
+How recipes get into Måltid Maker, and how a person uses it. The rules come from the brief in [cookbook-prompt.md](cookbook-prompt.md). Update this file in the same commit as any change to a user step.
 
 ## 1. Add recipes from a cookbook or website
 
@@ -24,14 +24,14 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 | --- | --- |
 | 1. Set your taste | First visit: tap a few dishes you love and anything to leave out. Change it later under My taste |
 | 2. Decide | For you shows up to three dishes, each with a reason. Tap Add to list, or Not now to hide it until tomorrow |
-| 3. Browse | Recipes shows every dish, with filters for loved, 30 minutes or less, added or edited, and cuisine. |
-| 4. Find a recipe online | Recipes, then Find online. Searches only the websites you trust, which you can edit there. Save fills in the form to check. Pi version only for now |
+| 3. Browse | Recipes shows every dish with its prep and cook times, and filters for loved, 30 minutes or less, added or edited, and cuisine. |
+| 4. Find a recipe online | Recipes, then Find online. Searches only the websites you trust, which you can edit there. Save fills in the form to check. |
 | 5. Add a recipe | Paste its text, tap Fill in the form, check every line, save. On the Pi, a link also works if the site allows it |
 | 6. Edit a recipe | Change any field, including built-in recipes. Deleted recipes can be restored |
 | 7. Open a recipe | Pick servings, tick off ingredients, choose homemade or bought curry paste, write notes |
 | 8. Shop | List combines the chosen dishes. Untick what is at home, or tap Always have to keep it off future lists |
 | 9. Send to Reminders | Copy for Reminders copies one item per line. Then run the “Meal list” iPhone shortcut, set up once from the List tab |
-| 10. Cook | One large step at a time, with timers |
+| 10. Cook | All the steps in large text on one page to scroll, with timers. The ingredients open at the top |
 | 11. Back up or move | My taste, then Back up or move my data. Copies everything saved, or loads a copy |
 | 12. Rate | Loved it, Fine or Not again. This changes the suggestions |
 
@@ -43,30 +43,20 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 
 ### Limits
 
-- **The 20 recipes from `backend/data/recipes.json` are not reliable.** Seven were compared with the pages they link to on 28 December 2026 and none matched. The app marks all 20 until their ingredients are replaced.
+- **The 20 recipes from `web/recipes.json` are not reliable.** Seven were compared with the pages they link to on 28 December 2026 and none matched. The app marks all 20 until their ingredients are replaced. Their prep and cook times come from the same list.
+- **The cookbook gives no prep or cook times,** so its 22 recipes say so. Add your own with Edit recipe.
 - Not yet tested on a real iPhone: account sync, the Pi version's shortcut button and the Home Screen app. Copying the list and running the shortcut by hand works. The Pi version has been tested on a Mac, not on a Pi.
 - Your trusted websites start as the 11 sites the 20 older recipes link to. The Pi can search and save from six of them: The Woks of Life, Once Upon a Chef, iFOODreal, Delightful Plate, My Korean Kitchen and Dimitra's Dishes. It can find recipes on foodiekake.substack.com and rohlik.cz but not fill them in, so paste those. It leaves alone the ones that refuse automated readers, such as Serious Eats and Just One Cookbook, and says so. Claude can still find recipes there, and you can always paste a recipe in.
 
 ### Removed from the plan
 
-Location, sales, stores, Too Far, Approve/Reject, similar recipes and stock photos. The older app in `backend/` and `frontend/` still contains them.
+Location, sales, stores, Too Far, Approve/Reject, similar recipes and stock photos. The first app, which had them, was retired in December 2026 and is only in the Git history.
 
 ## 3. Change the app
 
-1. Work on a branch. Edit `web/app.js` or `web/page.html`, then run `node web/build.js`.
+1. Work on a branch. Edit `web/app.js` or `web/page.html`, then run `node web/check.js`, which also builds the pages.
 2. Read the code before describing a feature. Do not list sample or placeholder data as finished.
 3. Check scaling, timers, filters and shopping totals against hand-worked examples when a change touches them.
 4. Check phone width (390 px), laptop width, light mode and dark mode where the screen supports them.
 5. Update section 2 and the README if a step changed.
 6. Report what was tested and what was not.
-
-## 4. Known problems in the older app
-
-These affect `backend/` and `frontend/` only. The three-tab app replaces them.
-
-- **Ports do not match.** The backend defaults to 5000 but the frontend calls 5001. Until fixed, start them separately: `PORT=5001 npm run dev -w backend`, then `npm run dev -w frontend`.
-- **Sales, prices and stores are hard-coded** in `backend/src/index.ts`. `etilbudsavis.ts` does not fetch offers.
-- **Import writes placeholder recipes** into `backend/data/recipes.json`.
-- **Fast Dinners is empty** because no recipe is tagged quick, fast or easy.
-- **Every recipe shows the same photo.** The search keyword is worked out but not used.
-- **Approve and Reject** send `approve` and `reject`; the README documents `up` and `down`.

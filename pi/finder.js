@@ -16,4 +16,4 @@ async search(query,sites,{signal}={}){const v=await ask("/api/search",{query,sit
 for(const r of list(v.results)){if(!r||results.length>11)continue;const en=text(r.en),url=text(r.url);if(!en||seen.has(url)||!sites.includes(r.site)||!onSite(url,r.site))continue;seen.add(url);results.push({en,url,site:r.site,about:text(r.about).slice(0,160)})}
 return{results,missed:list(v.missed).filter(m=>m&&sites.includes(m.site)).map(m=>({site:m.site,why:text(m.why)||"This site couldn’t be searched."}))}},
 async open(result,{signal}={}){const v=await ask("/api/import",{url:result.url},signal,45000);
-return{en:text(v.en)||text(result.en),cuisine:text(v.cuisine),serves:whole(v.serves),mins:whole(v.mins),url:result.url,ing:lines(v.ing),st:lines(v.st)}}}})();
+return{en:text(v.en)||text(result.en),cuisine:text(v.cuisine),serves:whole(v.serves),mins:whole(v.mins),prep:whole(v.prep),cook:whole(v.cook),url:result.url,ing:lines(v.ing),st:lines(v.st)}}}})();

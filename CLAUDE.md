@@ -4,6 +4,8 @@ A personal recipe app for one person, used mostly on an iPhone. Three tabs: For 
 Read [docs/contracts.md](docs/contracts.md) before changing code. The workflow is in [docs/SOP.md](docs/SOP.md).
 
 ## Decisions the owner has made
+- This app is the only product. The first app (`backend/`, `frontend/`) was retired in December 2026; do not bring it back.
+- Cook mode is one page to scroll, never one step at a time. Recipe thumbnails show prep and cook times, and say so when the source gives none.
 - No location, store, price or sales features. No TheMealDB.
 - Online recipe search is wanted. It uses websites the owner trusts, and the owner can edit that list.
 - The shopping list goes to iOS Reminders: copy the list, then run a shortcut called "Meal list". This works on the owner's iPhone. Links that open other apps do not work inside the Claude page, so only the Pi version shows that button.
