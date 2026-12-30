@@ -28,13 +28,13 @@ One small JSON object per record. The name pattern in `web/app.js` (`KEY`) and `
 | `r-<recipe id>` | `x` servings multiplier (0 = off the list), `paste`, `note`, `cooked`, `last`, `love`, `skip` |
 | `i-<ingredient>` | `have`, `skip` (older records may also hold `got`) |
 | `u-<recipe id>` | An added or edited recipe: `en, cuisine, serves, prep, cook, mins, url, ing[], st[], del` (times in minutes, 0 if unknown; `mins` is the total), `part` (true if the source was not fully read) |
-| `taste` | `avoid[]`, `words`, `done` |
+| `taste` | `avoid[]`, `words`, `done`, `hide[]` (addresses marked Not for me, without `https://www.`) |
 | `extras` | `items[]` |
 | `sites` | `list[]`, the trusted websites as host names, such as `thewoksoflife.com` |
 
 ## 4. Finding recipes online (checked)
 
-Each edition sets `window.mmFinder`, or leaves it unset if search is unavailable. The app only uses these two calls:
+Each edition sets `window.mmFinder`, or leaves it unset if search is unavailable. The app only uses these calls:
 
 ```js
 await mmFinder.search(query, sites, {signal})
@@ -43,14 +43,23 @@ await mmFinder.open(result, {signal})
 // -> {en, cuisine, serves, prep, cook, mins, url, ing: [String], st: [String], complete: Boolean}
 ```
 
-- `query` is what the person typed, 1 to 120 characters. `sites` is 1 to 20 host names.
+- `query` is what the person typed, or a phrase the app made from loved dishes, 1 to 120 characters. `sites` is 1 to 20 host names.
 - `results`: at most 12, best first, no duplicate `url`. `site` is the matching entry from `sites`. Every `url` is `https` and on that site or its subdomain. Anything else is dropped. `about` is at most 160 characters, or empty.
 - `missed`: each site that could not be searched, with a short reason to show the person. One failed site never fails the search.
 - `open`: ingredients as written by the source ("2 cloves garlic, chopped"). `serves`, `prep`, `cook` and `mins` (total) are whole numbers or `null`. Missing values are `null`, `""` or `[]`, never guesses.
 - `complete` is `false` when any ingredient or step may be missing. The app then warns the person. Leave it out only when the whole page was read.
 - Both throw `Error` with a plain-English message that can be shown as it is.
 - Results are plain text. The app escapes them.
-- Private data (notes, taste, saved recipes) is never sent. Only the query and site names are.
+- `search` and `open` send only the query, address and site names. Notes are never sent anywhere.
+
+### Suggestions by taste
+
+Nothing is searched until the person taps Find recipes for me. There are two ways, because only the Claude page has Claude:
+
+- **Claude page:** `mmFinder.suggest({kind, loves: [{dish, cuisine, ingredients}], dislikes, leaveOut, known}, sites, {signal})` returns the `search` result with at most 8 entries, each with `like` (one of the loved dishes, or `""`). The owner asked for this on 30 December 2026. It sends dish names, main ingredients and what to leave out to Claude, and nothing else.
+- **Raspberry Pi:** has no `suggest`. `scout()` in `web/app.js` makes up to 6 phrases, calls `search` for each, opens up to 18 pages, 3 at a time, and ranks them with `like()`. Taste stays on the phone and the Pi.
+
+Results are kept in this browser under `mm-new`, and addresses already shown under `mm-seen`.
 
 ### Raspberry Pi endpoint
 

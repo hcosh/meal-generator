@@ -23,7 +23,7 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 | Step | What happens |
 | --- | --- |
 | 1. Set your taste | First visit: tap a few dishes you love and anything to leave out. Change it later under My taste |
-| 2. Decide | For you shows up to three dishes, each with a reason. Tap Add to list, or Not now to hide it until tomorrow |
+| 2. Decide | For you has two parts. New from your websites: tap Find recipes for me to search the websites you trust for dishes like the ones you love, then Save, View or Not for me. From your recipes: up to three saved dishes, each with a reason. Tap Add to list, or Not now to hide it until tomorrow |
 | 3. Browse | Recipes shows every dish with its prep and cook times, and filters for loved, 30 minutes or less, added or edited, and cuisine. |
 | 4. Find a recipe online | Recipes, then Find online. Searches only the websites you trust, which you can edit there. Save fills in the form to check. |
 | 5. Add a recipe | Paste its text, tap Fill in the form, check every line, save. On the Pi, a link also works if the site allows it |
@@ -39,6 +39,7 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 
 - Left out: dishes with an avoided ingredient, rated Not again, already on the list, cooked in the last 14 days, or skipped today.
 - Ranked up: dishes that share a cuisine or uncommon ingredients with loved dishes, or an ingredient with a dish on the list.
+- New recipes: the app never repeats one it has shown on this device, or suggests one that is saved or marked Not for me. The Pi searches for phrases such as "Thai curry" made from loved dishes, reads up to 18 pages, drops any with a left-out ingredient, and shows the six most like the loved dishes. On the Claude page, Claude picks from search results, so ingredients are checked only when a recipe is saved.
 - The avoid filter reads listed ingredients only. It is not an allergy check.
 
 ### Limits
