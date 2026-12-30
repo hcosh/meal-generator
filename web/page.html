@@ -42,7 +42,7 @@ select option{background:var(--bg);color:var(--ink)}
 ul,ol{list-style:none;margin:0;padding:0}
 .chk{display:flex;gap:12px;align-items:flex-start;padding:9px 0;cursor:pointer;flex:1}
 .chk input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:light-dark(#6d7d10,#c5d031)}.chk b{font-weight:700}
-.ing li,.buy li,.menu li{border-bottom:1px solid var(--line)}.ing .chk:has(:checked) span,.buy .chk:not(:has(:checked)) span{opacity:.6;text-decoration:line-through}
+.ing li,.buy li,.menu li{border-bottom:1px solid var(--line)}.ing .chk:has(:checked) span,.buy .chk:has(input:not(:checked)) span{opacity:.6;text-decoration:line-through}
 .buy{columns:2 320px;column-gap:36px}.buy li{display:flex;gap:8px;align-items:center;break-inside:avoid}.buy li button{border:0;font-size:15px;color:var(--mut);padding-inline:8px}
 .menu li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0}.menu svg{width:52px;height:52px;flex:none}.menu li{flex-wrap:nowrap}.menu .nm{flex:1 1 0}.menu li>button:last-child{border:0;padding-inline:6px;font-size:15px;color:var(--mut)}.menu select{padding-inline:10px}
 .box{background:var(--soft);border-radius:18px;padding:16px;display:grid;gap:10px}

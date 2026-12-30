@@ -25,10 +25,10 @@ One small JSON object per record. The name pattern in `web/app.js` (`KEY`) and `
 
 | Name | Holds |
 | --- | --- |
-| `r-<recipe id>` | `x` servings multiplier (0 = off the list), `paste`, `note`, `cooked`, `last`, `love`, `skip` |
+| `r-<recipe id>` | `x` servings multiplier (0 = off the list), `paste`, `note`, `cooked`, `last`, `love`, `skip`, `began` (the day cooking was started, to ask for a rating) |
 | `i-<ingredient>` | `have`, `skip` (older records may also hold `got`) |
 | `u-<recipe id>` | An added or edited recipe: `en, cuisine, serves, prep, cook, mins, url, ing[], st[], del` (times in minutes, 0 if unknown; `mins` is the total), `part` (true if the source was not fully read) |
-| `taste` | `avoid[]`, `words`, `done`, `hide[]` (addresses marked Not for me, without `https://www.`) |
+| `taste` | `avoid[]`, `words`, `done`, `hide[]` (addresses marked Not for me, without `https://www.`), `passed[]` (the latest 60 of those, as `{u, en, cuisine, keys[]}`, to rank similar dishes lower) |
 | `extras` | `items[]` |
 | `sites` | `list[]`, the trusted websites as host names, such as `thewoksoflife.com` |
 
@@ -56,10 +56,12 @@ await mmFinder.open(result, {signal})
 
 Nothing is searched until the person taps Find recipes for me. There are two ways, because only the Claude page has Claude:
 
-- **Claude page:** `mmFinder.suggest({kind, loves: [{dish, cuisine, ingredients}], dislikes, leaveOut, known}, sites, {signal})` returns the `search` result with at most 8 entries, each with `like` (one of the loved dishes, or `""`). The owner asked for this on 30 December 2026. It sends dish names, main ingredients and what to leave out to Claude, and nothing else.
+- **Claude page:** `mmFinder.suggest({kind, loves: [{dish, cuisine, ingredients}], dislikes, passed, leaveOut, known}, sites, {signal})` returns the `search` result with at most 8 entries, each with `like` (one of the loved dishes, or `""`). The owner asked for this on 30 December 2026. It sends dish names, main ingredients and what to leave out to Claude, and nothing else.
 - **Raspberry Pi:** has no `suggest`. `scout()` in `web/app.js` makes up to 6 phrases, calls `search` for each, opens up to 18 pages, 3 at a time, and ranks them with `like()`. Taste stays on the phone and the Pi.
 
-Results are kept in this browser under `mm-new`, and addresses already shown under `mm-seen`.
+Results are kept in this browser under `mm-new`, and addresses already shown under `mm-seen`. Websites that failed last time are under `mm-missed`.
+
+`MORE` in `web/app.js` lists websites to consider. Add one only after the Pi has searched it and read three recipes in full, and never add it to the owner's list for them.
 
 ### Raspberry Pi endpoint
 

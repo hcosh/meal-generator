@@ -23,9 +23,9 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 | Step | What happens |
 | --- | --- |
 | 1. Set your taste | First visit: tap a few dishes you love and anything to leave out. Change it later under My taste |
-| 2. Decide | For you has two parts. New from your websites: tap Find recipes for me to search the websites you trust for dishes like the ones you love, then Save, View or Not for me. From your recipes: up to three saved dishes, each with a reason. Tap Add to list, or Not now to hide it until tomorrow |
+| 2. Decide | For you has two parts. New from your websites: tap Find recipes for me to search the websites you trust for dishes like the ones you love, then Save, View or Not for me. Not for me can be undone, now or later under My taste, and ranks similar dishes lower. From your recipes: up to three saved dishes, each with a reason. Tap Add to list, or Not now to hide it until tomorrow |
 | 3. Browse | Recipes shows every dish with its prep and cook times, and filters for loved, 30 minutes or less, added or edited, and cuisine. |
-| 4. Find a recipe online | Recipes, then Find online. Searches only the websites you trust, which you can edit there. Save fills in the form to check. |
+| 4. Find a recipe online | Recipes, then Find online. Searches only the websites you trust, which you can edit there. The list shows which ones failed last time and suggests others the app can read. Save fills in the form to check. |
 | 5. Add a recipe | Paste its text, tap Fill in the form, check every line, save. On the Pi, a link also works if the site allows it |
 | 6. Edit a recipe | Change any field, including built-in recipes. Deleted recipes can be restored |
 | 7. Open a recipe | Pick servings, tick off ingredients, choose homemade or bought curry paste, write notes |
@@ -33,7 +33,7 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 | 9. Send to Reminders | Copy for Reminders copies one item per line. Then run the “Meal list” iPhone shortcut, set up once from the List tab |
 | 10. Cook | All the steps in large text on one page to scroll, with timers. The ingredients open at the top |
 | 11. Back up or move | My taste, then Back up or move my data. Copies everything saved, or loads a copy |
-| 12. Rate | Loved it, Fine or Not again. This changes the suggestions |
+| 12. Rate | Loved it, Fine or Not again. If you started cooking and didn't rate the dish, For you asks once, for up to 14 days. This changes the suggestions |
 
 ### How suggestions are chosen
 
