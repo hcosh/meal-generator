@@ -62,7 +62,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding
 .stp li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:18px 0;border-bottom:1px solid var(--line);font-size:22px;line-height:1.4}.stp .n{font:800 32px/1 Kanit,sans-serif;color:var(--red)}.stp .tbtn{font-size:17px}
 .tiles .tt{display:flex;flex-wrap:wrap;column-gap:10px}.tt span{white-space:nowrap}
 .ck .nav button{flex:1 1 90px;min-height:64px;font-size:20px;border-radius:32px}
-footer{font-size:15px;color:var(--mut);padding-block:20px}
+footer{font-size:15px;color:var(--mut);padding-block:20px}footer:has(#sync:empty){padding-block:8px}
 .found li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.found .nm{flex:1 1 240px;overflow-wrap:anywhere}.found small{display:block}button:disabled{opacity:.5}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}details summary::before{content:"+";width:1.2em;font-size:22px}details[open] summary::before{content:"–"}
 .help li{padding:4px 0}.help{list-style:decimal;padding-left:1.3em}
@@ -74,7 +74,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <button data-v="recipes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/></svg>Recipes</button>
 <button data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M12 7h8M12 14h8M12 20h8M4 20h3"/></svg><span id="ln">List</span></button></nav></div></header>
 <main id="main"></main>
-<footer class="w"><p>Thai book recipes: <i>Trichada, The Cookery Home</i>. Steps are reworded, and yellow notes are additions. “Leave out” checks listed ingredients only, so read labels if you have an allergy. <span id="sync"></span></p></footer>
+<footer class="w"><p id="sync"></p></footer>
 <div id="tm" role="status"></div>
 <dialog id="dlg" aria-label="Cook mode"></dialog>
 <script>

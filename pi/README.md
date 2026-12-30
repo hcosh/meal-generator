@@ -40,7 +40,7 @@ You need the Pi switched on, on your Wi-Fi, with SSH turned on. Replace `pi@rasp
    sudo tailscale up
    ```
 
-6. **Give the app its private address.** The first time, this may print a link asking you to turn on HTTPS. It then shows an address ending in `.ts.net`:
+6. **Give the app its private address.** The first time, this may print a link asking you to turn on HTTPS. It then shows an address ending in `.ts.net`. Use the port the installer printed, if it wasn't 8080:
 
    ```bash
    sudo tailscale serve --bg 8080
@@ -92,6 +92,7 @@ sudo systemctl stop maltid-maker && cp ~/maltid-data/backups/maltid-2026-12-28.d
 
 | Problem | Try |
 | --- | --- |
+| The installer says another program uses the port | It picks a free one and prints the matching `tailscale serve` command. Check `tailscale serve status` first if you share other apps that way |
 | The app doesn't open | Check that Tailscale is connected on the iPhone and the Pi is on |
 | "Couldn't sync just now" | Carry on. Changes are kept on the phone and sent when the Pi is back |
 | It still doesn't work | On the Pi: `journalctl -u maltid-maker -n 30` and `tailscale serve status` |
