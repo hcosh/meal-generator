@@ -20,5 +20,6 @@ out/
 
 # Contains recipes adapted from a cookbook; this repository is public
 web/thai.js
+web/originals.json
 web/index.html
 pi/public/index.html

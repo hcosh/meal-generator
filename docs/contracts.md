@@ -6,7 +6,7 @@ The orchestrator owns this file. `node web/check.js` tests everything marked **c
 
 | Owner | Files |
 | --- | --- |
-| Orchestrator | `web/app.js`, `web/page.html`, `web/build.js`, `web/merge.js`, `web/thai.js`, `web/check.js`, `pi/shell.js`, `docs/`, `CLAUDE.md`, READMEs |
+| Orchestrator | `web/app.js`, `web/page.html`, `web/build.js`, `web/merge.js`, `web/thai.js`, `web/originals.json`, `web/check.js`, `pi/shell.js`, `docs/`, `CLAUDE.md`, READMEs |
 | claude-search | `web/search.js` |
 | pi-search | `pi/server.py`, `pi/finder.js`, `pi/test_server.py` |
 | recipe-check, review | None. Report only |
@@ -16,6 +16,7 @@ The orchestrator owns this file. `node web/check.js` tests everything marked **c
 Built-in recipes use `{id, en, cuisine, ing, st, ...}`:
 - `id`: lower-case letters, digits and hyphens. Unique, and never changed.
 - `ing`: strings of `amount unit|ingredient|preparation`. The amount may be a range (`2-3`) or fraction (`1 1/2`), and may be empty.
+- `prep`, `cook`, `mins`: minutes; `mins` is the total. `est: true` means they are estimates, and the app must say so.
 - `st`: arrays of `[text, timer minutes, timer label, note]`. Only the text is required.
 
 ## 3. Saved data (checked)

@@ -14,7 +14,7 @@ How recipes get into Måltid Maker, and how a person uses it. The rules come fro
 8. **Use one name per ingredient** so that suggestions and shopping totals match.
 9. **Check before saving.** Compare every quantity with the source, in order, and resolve every difference.
 
-Do not commit source PDFs, scans, or recipes adapted from a cookbook. This repository is public, so `web/thai.js`, `web/index.html` and `pi/public/index.html` are ignored by git.
+Do not commit source PDFs, scans, or recipes adapted from a cookbook. This repository is public, so `web/thai.js`, `web/originals.json`, `web/index.html` and `pi/public/index.html` are ignored by git.
 
 ## 2. What a person does in the app
 
@@ -43,9 +43,9 @@ The app has three tabs: **For you**, **Recipes** and **List**. Its source is in 
 
 ### Limits
 
-- **The 20 recipes from `web/recipes.json` are not reliable.** Seven were compared with the pages they link to on 28 December 2026 and none matched. The app marks all 20 until their ingredients are replaced. Their prep and cook times come from the same list.
-- **The cookbook gives no prep or cook times,** so its 22 recipes say so. Add your own with Edit recipe.
-- Not yet tested on a real iPhone: account sync, the Pi version's shortcut button and the Home Screen app. Copying the list and running the shortcut by hand works. The Pi version has been tested on a Mac, not on a Pi.
+- **13 of the 20 older recipes are still not reliable.** They came from a list that was not copied from the pages it links to, and the app marks them. The other 7 were replaced from their original pages on 30 December 2026 (`web/originals.json`, kept out of the public repository).
+- **Times for the 22 cookbook recipes are estimates,** because the book gives none. The app marks them. They assume bought curry paste. Stifado's are estimates too.
+- Not yet tested on a real iPhone: account sync, the Pi version's shortcut button and the Home Screen app. Copying the list and running the shortcut by hand works. The owner set up the Pi version in December 2026.
 - Your trusted websites start as the 11 sites the 20 older recipes link to. The Pi can search and save from six of them: The Woks of Life, Once Upon a Chef, iFOODreal, Delightful Plate, My Korean Kitchen and Dimitra's Dishes. It can find recipes on foodiekake.substack.com and rohlik.cz but not fill them in, so paste those. It leaves alone the ones that refuse automated readers, such as Serious Eats and Just One Cookbook, and says so. Claude can still find recipes there, and you can always paste a recipe in.
 
 ### Removed from the plan

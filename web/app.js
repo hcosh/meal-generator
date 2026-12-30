@@ -41,17 +41,20 @@ const HUES=[["#a34a12","#e9a35a"],["#0f766e","#dfeedd"],["#8c1240","#e06a7a"],["
 function drawn(d){const t=d.ing.join(" ").toLowerCase(),h=HUES[[...d.id].reduce((a,c)=>a+c.charCodeAt(),0)%HUES.length],b=[];
 [[/noodle|spaghetti|pasta/,"n10"],[/\brice\b/,"g30"],[/chicken|pork|beef|lamb|fish|salmon/,"c6"],[/prawn/,"s4"],[/tofu|potato|cheese/,"k5:#fff3c8"],[/tomato|pepper/,"k4:#d8352a"],[/carrot|pumpkin|squash/,"k4:#f08a24"],[/bean|pea|lentil|chickpea/,"b7:#c98f4e"],[/mushroom/,"m4:#8a6a4a"],[/chill/,"r3"],[/basil|coriander|parsley|spinach|kale|salad|lettuce|mint|dill|onion/,"l6"]].forEach(([r,x])=>r.test(t)&&b.push(x));return{col:h[0],broth:h[1],bits:b.join(" ")||"l5 b5"}}
 // All recipes: the two built-in sets, with your edits and additions on top
-D.forEach(d=>{d.cuisine="Thai";d.book=true});// The 20 older recipes were not copied from the pages they link to. Seven were compared on 28 December 2026, and none matched.
+D.forEach(d=>{d.cuisine="Thai";d.book=true});// The 20 older recipes were not copied from the pages they link to. These seven were found not to match; web/originals.json replaces them ("ok").
 const WRONG=["003","007","008","011","016","018","019"].map(n=>"recipe-"+n);
-B.forEach(d=>d.warn=(WRONG.includes(d.id)?"These ingredients don’t match the original recipe.":"These ingredients haven’t been checked against the original recipe, and may be wrong.")+(d.id==="recipe-017"?" It says it serves 4, but lists only 2 buns and 2 cheese slices.":"")+" The times come from the same list. Use the original before you shop or cook.");
+B.forEach(d=>d.warn=d.ok?"":(WRONG.includes(d.id)?"These ingredients don’t match the original recipe.":"These ingredients haven’t been checked against the original recipe, and may be wrong.")+(d.id==="recipe-017"?" It says it serves 4, but lists only 2 buns and 2 cheese slices.":"")+" The times come from the same list. Use the original before you shop or cook.");
 const BASE=D.concat(B);
 // An edit counts only if a name or amount changed. Earlier versions used these other names.
 const WAS={"black pepper":"ground pepper","dried rice noodles":"rice noodles",water:"water or stock","silken tofu":"tofu"},plain=g=>g.map(l=>{const[q,k]=l.split("|");return q+"|"+(WAS[k]||k)}).join("\n");
 let A=[],by={};
 function rebuild(){const u=Object.keys(S).filter(k=>k.startsWith("u-")),m=new Map(BASE.map(d=>[d.id,d]));
-for(const k of u){const id=k.slice(2),x=S[k],b=m.get(id);if(!x)continue;if(x.del){m.delete(id);continue}if(!x.en||!Array.isArray(x.ing))continue;const e={...b,id,en:String(x.en),cuisine:String(x.cuisine||"Other"),serves:+x.serves||0,mins:+x.mins||0,
-// Edits saved before prep and cook times existed keep the built-in ones, unless their total was changed.
-prep:+(x.prep??(b&&+x.mins===b.mins?b.prep:0))||0,cook:+(x.cook??(b&&+x.mins===b.mins?b.cook:0))||0,url:String(x.url||""),ing:x.ing.map(l=>(l=String(l)).split("|")[1]?l:"|"+l.replace(/\|/g," ")),st:(Array.isArray(x.st)?x.st:[]).map(t=>b?.st.find(s=>s[0]===t)||[String(t)]),mine:true};e.warn=x.part?"Some ingredients or steps may be missing, because the whole page couldn’t be read. Compare it with the original.":b?.warn&&plain(e.ing)===plain(b.ing)?b.warn:"";if(!b)Object.assign(e,{rom:""},drawn(e));m.set(id,e)}
+for(const k of u){const id=k.slice(2),x=S[k],b=m.get(id);if(!x)continue;if(x.del){m.delete(id);continue}if(!x.en||!Array.isArray(x.ing))continue;const same=o=>o&&plain(x.ing.map(String))===plain(o.ing);
+// An edit that still holds an ingredient list we have since replaced gets the correct one. Its own steps are kept.
+if(b?.ok&&same(b.was)){m.set(id,{...b,en:String(x.en),cuisine:String(x.cuisine||"Other"),st:Array.isArray(x.st)&&x.st.length?x.st.map(t=>[String(t)]):b.st,mine:true});continue}
+const o=b?.was||b,t=x.prep||x.cook||x.mins?x.prep===undefined&&o&&+x.mins===o.mins?{...o,mins:+x.mins}:x:b?.est?b:x,e={...b,id,en:String(x.en),cuisine:String(x.cuisine||"Other"),serves:+x.serves||0,mins:+t.mins||0,
+// Edits saved before prep and cook times existed keep the built-in ones, unless their total was changed. Blank ones get the estimate.
+prep:+t.prep||0,cook:+t.cook||0,est:!!b?.est&&+t.prep===b.prep&&+t.cook===b.cook&&+t.mins===b.mins,url:String(x.url||""),ing:x.ing.map(l=>(l=String(l)).split("|")[1]?l:"|"+l.replace(/\|/g," ")),st:(Array.isArray(x.st)?x.st:[]).map(t=>b?.st.find(s=>s[0]===t)||[String(t)]),mine:true};e.warn=x.part?"Some ingredients or steps may be missing, because the whole page couldn’t be read. Compare it with the original.":b?.warn&&plain(e.ing)===plain(b.ing)?b.warn:"";if(!b)Object.assign(e,{rom:""},drawn(e));m.set(id,e)}
 A=[...m.values()];by=Object.fromEntries(A.map(d=>[d.id,d]));A.forEach(d=>{d.I=d.ing.map(L);d.P=(d.paste||[]).map(L);d.svg??=bowl(d);d.keys=new Set(d.I.concat(d.P).map(i=>i.k))})}
 // The Thai book's dishes feed one or two. Other recipes without a number of servings are scaled by batch.
 const xs=d=>d.serves||!d.book?[.5,1,1.5,2,3]:[1,2,3,4],ppl=(d,x)=>d.serves?f(d.serves*x):d.book?`${x}–${x*2}`:f(x),unit=(d,x)=>d.serves||d.book?"people":x>1?"batches":"batch";
@@ -79,8 +82,8 @@ const keep=()=>ls.set("mm-ui",ui);
 const dur=n=>[n>=60?(n/60|0)+" h":"",n%60?n%60+" min":""].filter(Boolean).join(" ");
 // A total is shown only when it says more than prep and cook do, such as time to marinate.
 const times=d=>[d.prep?"Prep "+dur(d.prep):"",d.cook?"Cook "+dur(d.cook):"",d.mins>(d.prep||0)+(d.cook||0)?"Total "+dur(d.mins):""].filter(Boolean);
-const kind=d=>[d.cuisine,d.c&&d.c!==d.cuisine?d.c:""].filter(Boolean).map(esc),meta=d=>kind(d).concat(times(d)).join(" · ");
-const clock=d=>`<small class="tt">${(times(d).length?times(d):[d.book?"No times in the book":"No times saved"]).map(t=>`<span>${t}</span>`).join("")}</small>`;
+const kind=d=>[d.cuisine,d.c&&d.c!==d.cuisine?d.c:""].filter(Boolean).map(esc),meta=d=>kind(d).concat(times(d),d.est?"Estimated times":[]).join(" · ");
+const clock=d=>`<small class="tt">${(times(d).length?times(d).concat(d.est?"Estimated times":[]):["No times saved"]).map(t=>`<span>${t}</span>`).join("")}</small>`;
 const tile=(d,at,on,note,more="")=>`<button id="d-${d.id}" ${at}="${d.id}" style="--c:${d.col}" ${on===undefined?"":`aria-pressed="${on}"`}><span class="im">${d.svg}</span><span class="tx">${esc(d.en)}${note?`<small>${note}</small>`:""}${more}</span></button>`;
 function forYou(){if(!S.taste?.done)return tasteView(true);const p=suggest();
 return`<div class="w view"><div class="row hd"><h2>What to cook next</h2><button id="tt" data-go="taste">My taste</button></div>
@@ -98,17 +101,18 @@ for(const[k,x]of e){for(const n of["x","cooked"])if(n in x)x[n]=+x[n]||0;if(k===
 const FIL=()=>{const n={};A.forEach(d=>n[d.cuisine]=(n[d.cuisine]||0)+1);return[["","All"],["*loved","Loved"],["*quick","30 min or less"],["*mine","Added or edited"],...Object.keys(n).sort((a,b)=>n[b]-n[a]).map(c=>[c,`${c} ${n[c]}`])]};
 function recipes(){const fs=FIL();if(!fs.some(x=>x[0]===ui.f))ui.f="";const F=ui.f,r=A.filter(d=>!F||(F==="*loved"?R(d.id).love==="loved":F==="*quick"?d.mins&&d.mins<=30:F==="*mine"?d.mine:d.cuisine===F)),gone=Object.keys(S).filter(k=>k.startsWith("u-")&&S[k].del).length;
 return`<div class="w view"><div class="row hd"><h2>${r.length} ${r.length===1?"recipe":"recipes"}</h2><div class="row">${finder?`<button class="go" id="fo" data-go="find">Find online</button>`:""}<button id="add" data-go="add" class="${finder?"":"go"}">Add recipe</button></div></div>
-<div class="chips" id="chips">${fs.map(([k,l],n)=>`<button id="f${n}" data-f="${esc(k)}" aria-pressed="${F===k}">${esc(l)}</button>`).join("")}</div>${F==="*quick"?`<p class="mut">Only recipes with a saved time. The Thai book doesn’t give total times.</p>`:""}
+<div class="chips" id="chips">${fs.map(([k,l],n)=>`<button id="f${n}" data-f="${esc(k)}" aria-pressed="${F===k}">${esc(l)}</button>`).join("")}</div>${F==="*quick"?`<p class="mut">Total time, including prep. Times for the Thai recipes are estimates.</p>`:""}
 ${r.length?`<div class="tiles">${r.map(d=>tile(d,"data-go",undefined,kind(d).concat(R(d.id).love==="loved"?"Loved":[],R(d.id).x?"On list":[]).join(" · "),clock(d))).join("")}</div>`:`<p>${F==="*loved"?"Open a recipe and tap Love it to keep it here.":"Nothing here yet."}</p>`}
 ${gone?`<div><button id="rest" data-restore>Restore ${gone} deleted ${gone===1?"recipe":"recipes"}</button></div>`:""}</div>`}
 const li=(i,id)=>`<li><label class="chk"><input type="checkbox" id="${id}" data-tick="${id}" ${ui.tick[id]?"checked":""}><span><b>${esc(amt(i.lo,i.hi,bare(i.u,i.k)))}</b> ${esc(i.k)}${i.prep?` <small>${esc(i.prep)}</small>`:""}</span></label></li>`;
 const tb=(m,l,n,id)=>m?`<button class="tbtn" id="${id}" data-timer="${m}" data-label="${esc(n)}">Start timer: ${esc(l)}</button>`:"";
-const gap=s=>s[3]?`<p class="gap"><b>Book gap:</b> ${s[3]}</p>`:"",link=d=>/^https?:\/\//i.test(d.url||"")?`<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Original recipe</a>`:"";
+const gap=s=>s[3]?`<p class="gap"><b>${by[ui.id]?.book?"Book gap":"Note"}:</b> ${s[3]}</p>`:"",link=d=>/^https?:\/\//i.test(d.url||"")?`<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Original recipe</a>`:"";
 function recipe(){const d=by[ui.id],r=R(d.id);if(!xs(d).includes(ui.x))ui.x=1;const x=ui.x,pm=r.paste??"home",tips=GUIDE.filter(g=>d.keys.has(g[0])),pi=d.I.find(i=>i.k===d.pk);
 return`<section class="hero" style="--c:${d.col}"><div class="w"><div class="txt"><div class="ttl"><button class="plain" id="bk" data-go="recipes">← Recipes</button><h2>${esc(d.en)}</h2>${d.th||d.rom?`<p class="th">${d.th?`<span lang="th">${d.th}</span><br>`:""}${esc(d.rom)}</p>`:""}</div>
 <p>${meta(d)}${d.p?`, book pages ${d.p}`:""}${d.ahead?`<br><b>${d.ahead}</b>`:""}</p>
 <div class="row">${d.st.length?`<button class="go" id="start" data-cook>Start cooking</button>`:""}<button id="plan" data-plan="${d.id}" aria-pressed="${!!r.x}">${r.x?"On list: remove":"Add to list"}</button><button id="lv" data-love="${d.id}" aria-pressed="${r.love==="loved"}">${r.love==="loved"?"Loved":"Love it"}</button></div></div>${d.svg}</div></section>
 <div class="w cols"><div><h3>Ingredients</h3>${d.warn?`<div class="gap"><p><b>${S["u-"+d.id]?.part?"Check this":"Not reliable"}:</b> ${d.warn}</p><div class="row" style="margin-top:8px">${link(d)}<button id="fixr" data-go="edit-${d.id}">${S["u-"+d.id]?.part?"Fill in what’s missing":"Replace with the original"}</button>${S["u-"+d.id]?.part?`<button id="whole" data-whole="${d.id}">It’s complete</button>`:""}</div></div>`:""}
+${d.est?`<p class="mut">${d.book?"The book gives no times, so these are estimates.":"The original gives no prep or total time, so these are estimates from its steps."}${d.paste?" They assume bought paste. Making it yourself takes about 30 minutes more.":""}</p>`:""}
 <div class="row" role="group" aria-label="Servings">${xs(d).map((n,j)=>`<button id="x${j}" data-x="${n}" aria-pressed="${n===x}">${ppl(d,n)}</button>`).join("")}<span>${d.serves||d.book?"people":"× the recipe"}</span></div>${d.serves||d.book?"":`<p class="mut">This recipe doesn’t say how many it serves.</p>`}
 ${x>1?`<p class="mut">Bigger batches can take longer than the times given, so cook meat until done.</p>`:""}
 <ul class="ing">${d.I.map((i,n)=>li({...i,lo:i.lo*x,hi:i.hi*x},`${d.id}-${n}`)).join("")}</ul>

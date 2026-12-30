@@ -60,7 +60,23 @@ Do this from the Home Screen icon. The two copies don't stay in step afterwards,
 
 ## Update the app
 
-Repeat steps 1, 2 and 4. If `maltid-setup` is already on the Pi, delete it there first (`rm -r maltid-setup`). Your recipes are kept separately in `~/maltid-data`.
+On your Mac, from the project folder, run these one at a time. Use the same user and Pi name as in the setup. Your saved data is kept separately in `~/maltid-data`.
+
+```bash
+node web/build.js
+```
+
+```bash
+ssh pi@raspberrypi.local 'rm -rf maltid-setup'
+```
+
+```bash
+scp -r pi pi@raspberrypi.local:maltid-setup
+```
+
+```bash
+ssh -t pi@raspberrypi.local 'sh maltid-setup/install.sh'
+```
 
 ## Backups
 

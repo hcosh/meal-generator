@@ -1,6 +1,6 @@
 // node web/build.js: writes web/index.html (Claude page) and pi/public/index.html (Raspberry Pi)
 const fs=require("fs"),p=f=>__dirname+"/"+f,rd=f=>fs.readFileSync(p(f),"utf8"),j=v=>JSON.stringify(v).replace(/</g,"\\u003c");
-const m=require("./merge.js")(JSON.parse(rd("recipes.json")));
+const m=require("./merge.js")(JSON.parse(rd("recipes.json")),fs.existsSync(p("originals.json"))?JSON.parse(rd("originals.json")):{});
 const js=rd("thai.js")+"const ALIAS="+j(m.ALIAS)+";\nconst B=[\n"+m.B.map(j).join(",\n")+"\n];\n"+rd("app.js");
 const page=rd("page.html").replace("/*APP*/",()=>js);
 const swap=(s,a,b)=>{if(s.split(a).length!==2)throw Error("Expected once: "+a);return s.replace(a,()=>b)};

@@ -9,14 +9,14 @@ const OWN={"claude-search":["web/search.js"],"pi-search":["pi/server.py","pi/fin
 const LINE=/^(|(\d+( \d+\/\d+)?|\d+\/\d+|\d*\.\d+)(-(\d+( \d+\/\d+)?|\d+\/\d+|\d*\.\d+))?( [^|]+)?|[^|\d]+)\|[^|]+(\|[^|]*)?$/;
 async function main(){
 // recipes
-const{D,B}=vm.runInNewContext(rd("web/thai.js")+`;({D,B:M(R).B})`,{M:require("./merge.js"),R:JSON.parse(rd("web/recipes.json"))});
+const{D,B}=vm.runInNewContext(rd("web/thai.js")+`;({D,B:M(R,O).B})`,{O:has("web/originals.json")?JSON.parse(rd("web/originals.json")):{},M:require("./merge.js"),R:JSON.parse(rd("web/recipes.json"))});
 const all=[...D,...B];ok(all.length===42,"expected 42 recipes, found "+all.length);ok(new Set(all.map(d=>d.id)).size===all.length,"recipe ids repeat");
 for(const d of all){ok(/^[a-z0-9-]+$/.test(d.id)&&d.en,"bad id or name: "+d.id);ok(d.ing.length>1,"no ingredients: "+d.id);for(const l of[...d.ing,...(d.paste||[])])ok(LINE.test(l),`${d.id}: ingredient line "${l}"`);for(const s of d.st)ok(Array.isArray(s)&&typeof s[0]==="string"&&s[0]&&(s[1]===undefined||typeof s[1]==="number"),d.id+": bad step")}
 // saved names
 const app=rd("web/app.js"),py=rd("pi/server.py"),K=app.match(/KEY=\/(.+?)\/[;,]/)?.[1],P=py.match(/DOC_ID = re\.compile\(r"(.+?)"\)/)?.[1];ok(K&&K===P,"KEY in app.js and DOC_ID in server.py differ");
 for(const k of["r-a","i-fish-sauce","u-my-1","taste","extras","sites"])ok(new RegExp(K).test(k),"name not accepted: "+k);for(const k of["r-A","x-a","r-","r-a\"","sites2"])ok(!new RegExp(K).test(k),"name wrongly accepted: "+k);
 // privacy
-const tracked=git("ls-files","--cached","--others","--exclude-standard");for(const f of tracked)ok(!/(^|\/)(thai\.js|.*\.(pdf|db|part))$|^(web|pi\/public)\/index\.html$|\.env/.test(f),"must not be in git: "+f);
+const tracked=git("ls-files","--cached","--others","--exclude-standard");for(const f of tracked)ok(!/(^|\/)(thai\.js|originals\.json|.*\.(pdf|db|part))$|^(web|pi\/public)\/index\.html$|\.env/.test(f),"must not be in git: "+f);
 const secret=/sk-ant-[\w-]{8}|\b[\w.+-]+@(?!(?:[\w-]+\.)*(?:raspberrypi\.local|evil\.(?:com|example|io)|example\.(?:com|org))\b)(?:[\w-]+\.)+[a-z]{2,}\b/i;for(const f of tracked)if(/\.(js|py|md|sh|html|json)$/.test(f)&&!f.endsWith("package-lock.json")&&has(f))ok(!secret.test(rd(f)),"private text in "+f);
 // pages parse
 execFileSync("node",[path.join(__dirname,"build.js")]);for(const f of["web/index.html","pi/public/index.html"])for(const m of rd(f).matchAll(/<script>([\s\S]*?)<\/script>/g))try{new vm.Script(m[1]);n++}catch(e){ok(false,f+": "+e.message)}

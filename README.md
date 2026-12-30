@@ -21,7 +21,7 @@ node web/check.js
 python3 pi/test_server.py
 ```
 
-There is nothing to install: no framework and no npm packages. The build needs `web/thai.js`, which is not in this public repository because it is adapted from a cookbook.
+There is nothing to install: no framework and no npm packages. The build needs `web/thai.js`, which is not in this public repository because it is adapted from a cookbook. `web/originals.json`, with details taken from recipe websites, is left out too; without it, seven older recipes show a warning.
 
 ## What is where
 
